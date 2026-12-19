@@ -1,5 +1,23 @@
 
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+
 export default function Hero() {
+  const [searchQuery, setSearchQuery] = useState("");
+  const router = useRouter();
+
+  const handleSearch = () => {
+    const query = searchQuery.trim();
+
+    if (!query) {
+      return;
+    }
+
+    router.push(`/explore?search=${encodeURIComponent(query)}`);
+  };
+
   return (
     <section className="relative w-full overflow-hidden">
 
@@ -36,21 +54,30 @@ export default function Hero() {
             </p>
 
             {/* Search Bar */}
-            <div className="flex w-full max-w-xl items-center gap-3 rounded-xl border border-border bg-card p-2 shadow-sm">
-
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                handleSearch();
+              }}
+              className="flex w-full max-w-xl items-center gap-3 rounded-xl border border-border bg-card p-2 shadow-sm"
+            >
               <span className="pl-2 text-slate-400">⌕</span>
 
               <input
                 type="text"
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
                 placeholder="Search digital products..."
                 className="min-w-0 flex-1 bg-transparent px-2 py-3 text-sm text-foreground outline-none placeholder:text-slate-400"
               />
 
-              <button className="rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-accent">
+              <button
+                type="submit"
+                className="rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-accent"
+              >
                 Search
               </button>
-
-            </div>
+            </form>
 
             {/* Explore Button */}
             <a
