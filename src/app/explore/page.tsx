@@ -6,6 +6,7 @@ import ProductSearch from "@/components/explore/ProductSearch";
 import ProductFilters from "@/components/explore/ProductFilters";
 import PriceFilter from "@/components/explore/PriceFilter";
 import RatingFilter from "@/components/explore/RatingFilter";
+import FileTypeFilter from "@/components/explore/FileTypeFilter";
 
 export const instant = false;
 
@@ -16,6 +17,7 @@ type ExplorePageProps = {
     minPrice?: string;
     maxPrice?: string;
     rating?: string;
+    fileType?: string;
   }>;
 };
 
@@ -28,6 +30,7 @@ export default async function ExplorePage({
     minPrice = "",
     maxPrice = "",
     rating = "",
+    fileType = "",
   } = await searchParams;
 
   const query = search.trim().toLowerCase();
@@ -52,12 +55,16 @@ export default async function ExplorePage({
 
     const matchesRating = product.rating >= minRating;
 
+    const matchesFileType =
+      !fileType || product.fileType === fileType;
+
     return (
       matchesSearch &&
       matchesCategory &&
       matchesMinPrice &&
       matchesMaxPrice &&
-      matchesRating
+      matchesRating &&
+      matchesFileType
     );
   });
 
@@ -135,13 +142,14 @@ export default async function ExplorePage({
                 File Type
               </h3>
 
-              <div className="space-y-3 text-sm text-slate-600">
-                <p>FIG</p>
-                <p>PSD</p>
-                <p>HTML</p>
-                <p>ZIP</p>
-                <p>AI</p>
-              </div>
+              <FileTypeFilter
+                initialSearch={search}
+                initialCategory={category}
+                initialMinPrice={minPrice}
+                initialMaxPrice={maxPrice}
+                initialRating={rating}
+                initialFileType={fileType}
+              />
             </div>
           </aside>
 
