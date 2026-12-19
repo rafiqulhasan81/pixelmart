@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
 type ProductFiltersProps = {
   initialSearch: string;
@@ -20,18 +21,17 @@ export default function ProductFilters({
   initialCategory,
 }: ProductFiltersProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   const handleCategoryChange = (category: string) => {
-    const params = new URLSearchParams();
+    // URL-এর বর্তমান সব Query Parameter কপি করবে
+    const params = new URLSearchParams(searchParams.toString());
 
-    // আগের Search keyword ধরে রাখবে
-    if (initialSearch) {
-      params.set("search", initialSearch);
-    }
-
-    // নতুন Category URL-এ যুক্ত করবে
+    // Category পরিবর্তন করবে
     if (category) {
       params.set("category", category);
+    } else {
+      params.delete("category");
     }
 
     const queryString = params.toString();

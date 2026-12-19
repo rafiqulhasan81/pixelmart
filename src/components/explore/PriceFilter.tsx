@@ -1,8 +1,8 @@
 
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 
 type PriceFilterProps = {
   initialSearch: string;
@@ -12,33 +12,35 @@ type PriceFilterProps = {
 };
 
 export default function PriceFilter({
-  initialSearch,
-  initialCategory,
   initialMinPrice,
   initialMaxPrice,
 }: PriceFilterProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   const [minPrice, setMinPrice] = useState(initialMinPrice);
   const [maxPrice, setMaxPrice] = useState(initialMaxPrice);
 
+  // URL পরিবর্তন হলে Input-এর মান আপডেট করবে
+  useEffect(() => {
+    setMinPrice(initialMinPrice);
+    setMaxPrice(initialMaxPrice);
+  }, [initialMinPrice, initialMaxPrice]);
+
   const handlePriceFilter = () => {
-    const params = new URLSearchParams();
-
-    if (initialSearch) {
-      params.set("search", initialSearch);
-    }
-
-    if (initialCategory) {
-      params.set("category", initialCategory);
-    }
+    // বর্তমান URL-এর সব Query Parameter কপি করবে
+    const params = new URLSearchParams(searchParams.toString());
 
     if (minPrice) {
       params.set("minPrice", minPrice);
+    } else {
+      params.delete("minPrice");
     }
 
     if (maxPrice) {
       params.set("maxPrice", maxPrice);
+    } else {
+      params.delete("maxPrice");
     }
 
     const queryString = params.toString();
@@ -52,15 +54,11 @@ export default function PriceFilter({
     setMinPrice("");
     setMaxPrice("");
 
-    const params = new URLSearchParams();
+    // শুধু Price Parameter মুছে ফেলবে
+    const params = new URLSearchParams(searchParams.toString());
 
-    if (initialSearch) {
-      params.set("search", initialSearch);
-    }
-
-    if (initialCategory) {
-      params.set("category", initialCategory);
-    }
+    params.delete("minPrice");
+    params.delete("maxPrice");
 
     const queryString = params.toString();
 
