@@ -5,6 +5,7 @@ import { exploreProducts } from "@/data/exploreProducts";
 import ProductSearch from "@/components/explore/ProductSearch";
 import ProductFilters from "@/components/explore/ProductFilters";
 import PriceFilter from "@/components/explore/PriceFilter";
+import RatingFilter from "@/components/explore/RatingFilter";
 
 export const instant = false;
 
@@ -14,6 +15,7 @@ type ExplorePageProps = {
     category?: string;
     minPrice?: string;
     maxPrice?: string;
+    rating?: string;
   }>;
 };
 
@@ -25,12 +27,14 @@ export default async function ExplorePage({
     category = "",
     minPrice = "",
     maxPrice = "",
+    rating = "",
   } = await searchParams;
 
   const query = search.trim().toLowerCase();
 
   const min = minPrice ? Number(minPrice) : 0;
   const max = maxPrice ? Number(maxPrice) : Infinity;
+  const minRating = rating ? Number(rating) : 0;
 
   const filteredProducts = exploreProducts.filter((product) => {
     const matchesSearch =
@@ -46,11 +50,14 @@ export default async function ExplorePage({
     const matchesMinPrice = product.price >= min;
     const matchesMaxPrice = product.price <= max;
 
+    const matchesRating = product.rating >= minRating;
+
     return (
       matchesSearch &&
       matchesCategory &&
       matchesMinPrice &&
-      matchesMaxPrice
+      matchesMaxPrice &&
+      matchesRating
     );
   });
 
@@ -113,11 +120,13 @@ export default async function ExplorePage({
                 Minimum Rating
               </h3>
 
-              <div className="space-y-3 text-sm text-slate-600">
-                <p>★★★★★ 5 Stars</p>
-                <p>★★★★☆ 4+ Stars</p>
-                <p>★★★☆☆ 3+ Stars</p>
-              </div>
+              <RatingFilter
+                initialSearch={search}
+                initialCategory={category}
+                initialMinPrice={minPrice}
+                initialMaxPrice={maxPrice}
+                initialRating={rating}
+              />
             </div>
 
             {/* File Type */}
@@ -242,7 +251,7 @@ export default async function ExplorePage({
 
                 <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-slate-500">
                   We couldn't find any products matching your filters.
-                  Try changing your search or price range.
+                  Try changing your search or selected filters.
                 </p>
 
                 <Link
