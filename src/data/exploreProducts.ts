@@ -10,6 +10,7 @@ export type ExploreProduct = {
   rating: number;
   purchaseCount: number;
   image: string;
+  createdAt: string;
 };
 
 export const exploreProducts: ExploreProduct[] = [
@@ -24,6 +25,7 @@ export const exploreProducts: ExploreProduct[] = [
     rating: 4.9,
     purchaseCount: 245,
     image: "https://placehold.co/600x400/e9e5ff/312e81?text=Dashboard+UI+Kit",
+    createdAt: "2026-12-10",
   },
   {
     id: 2,
@@ -36,6 +38,7 @@ export const exploreProducts: ExploreProduct[] = [
     rating: 4.8,
     purchaseCount: 198,
     image: "https://placehold.co/600x400/ede9fe/5b21b6?text=Portfolio+Template",
+    createdAt: "2026-12-05",
   },
   {
     id: 3,
@@ -48,6 +51,7 @@ export const exploreProducts: ExploreProduct[] = [
     rating: 4.7,
     purchaseCount: 176,
     image: "https://placehold.co/600x400/f3e8ff/7e22ce?text=Graphics+Pack",
+    createdAt: "2026-11-20",
   },
   {
     id: 4,
@@ -60,6 +64,7 @@ export const exploreProducts: ExploreProduct[] = [
     rating: 4.9,
     purchaseCount: 154,
     image: "https://placehold.co/600x400/e0e7ff/3730a3?text=Ecommerce+Template",
+    createdAt: "2026-12-15",
   },
   {
     id: 5,
@@ -72,6 +77,7 @@ export const exploreProducts: ExploreProduct[] = [
     rating: 4.8,
     purchaseCount: 132,
     image: "https://placehold.co/600x400/f5f3ff/6d28d9?text=Mobile+UI+Kit",
+    createdAt: "2026-11-28",
   },
   {
     id: 6,
@@ -84,6 +90,7 @@ export const exploreProducts: ExploreProduct[] = [
     rating: 5.0,
     purchaseCount: 121,
     image: "https://placehold.co/600x400/e0e7ff/312e81?text=Source+Code",
+    createdAt: "2026-10-15",
   },
   {
     id: 7,
@@ -96,6 +103,7 @@ export const exploreProducts: ExploreProduct[] = [
     rating: 4.9,
     purchaseCount: 245,
     image: "https://placehold.co/600x400/e9e5ff/312e81?text=SaaS+Dashboard",
+    createdAt: "2026-12-18",
   },
   {
     id: 8,
@@ -108,5 +116,6 @@ export const exploreProducts: ExploreProduct[] = [
     rating: 4.7,
     purchaseCount: 176,
     image: "https://placehold.co/600x400/f3e8ff/7e22ce?text=Icon+Collection",
+    createdAt: "2026-12-01",
   },
 ];

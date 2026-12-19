@@ -1,12 +1,15 @@
 
 import Image from "next/image";
 import Link from "next/link";
+
 import { exploreProducts } from "@/data/exploreProducts";
+
 import ProductSearch from "@/components/explore/ProductSearch";
 import ProductFilters from "@/components/explore/ProductFilters";
 import PriceFilter from "@/components/explore/PriceFilter";
 import RatingFilter from "@/components/explore/RatingFilter";
 import FileTypeFilter from "@/components/explore/FileTypeFilter";
+import ProductSort from "@/components/explore/ProductSort";
 
 export const instant = false;
 
@@ -18,6 +21,7 @@ type ExplorePageProps = {
     maxPrice?: string;
     rating?: string;
     fileType?: string;
+    sort?: string;
   }>;
 };
 
@@ -31,6 +35,7 @@ export default async function ExplorePage({
     maxPrice = "",
     rating = "",
     fileType = "",
+    sort = "popular",
   } = await searchParams;
 
   const query = search.trim().toLowerCase();
@@ -39,6 +44,7 @@ export default async function ExplorePage({
   const max = maxPrice ? Number(maxPrice) : Infinity;
   const minRating = rating ? Number(rating) : 0;
 
+  // Step 1: Filter Products
   const filteredProducts = exploreProducts.filter((product) => {
     const matchesSearch =
       !query ||
@@ -66,6 +72,33 @@ export default async function ExplorePage({
       matchesRating &&
       matchesFileType
     );
+  });
+
+  // Step 2: Sort Filtered Products
+  const sortedProducts = [...filteredProducts].sort((a, b) => {
+    switch (sort) {
+      case "price-low":
+        return a.price - b.price;
+
+      case "price-high":
+        return b.price - a.price;
+
+      case "recent":
+        return (
+          new Date(b.createdAt).getTime() -
+          new Date(a.createdAt).getTime()
+        );
+
+      case "best-selling":
+        return b.purchaseCount - a.purchaseCount;
+
+      case "popular":
+      default:
+        return (
+          b.rating - a.rating ||
+          b.purchaseCount - a.purchaseCount
+        );
+    }
   });
 
   return (
@@ -159,16 +192,15 @@ export default async function ExplorePage({
             <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <ProductSearch initialSearch={search} />
 
-              <select
-                className="rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground outline-none"
-                defaultValue="popular"
-              >
-                <option value="popular">Most Popular</option>
-                <option value="price-low">Price: Low to High</option>
-                <option value="price-high">Price: High to Low</option>
-                <option value="recent">Newest First</option>
-                <option value="best-selling">Best Selling</option>
-              </select>
+              <ProductSort
+                initialSearch={search}
+                initialCategory={category}
+                initialMinPrice={minPrice}
+                initialMaxPrice={maxPrice}
+                initialRating={rating}
+                initialFileType={fileType}
+                initialSort={sort}
+              />
             </div>
 
             {/* Results Information */}
@@ -176,7 +208,7 @@ export default async function ExplorePage({
               <p className="text-sm text-slate-600">
                 Showing{" "}
                 <span className="font-semibold text-foreground">
-                  {filteredProducts.length}
+                  {sortedProducts.length}
                 </span>{" "}
                 products
               </p>
@@ -187,9 +219,9 @@ export default async function ExplorePage({
             </div>
 
             {/* Product Grid / Empty State */}
-            {filteredProducts.length > 0 ? (
+            {sortedProducts.length > 0 ? (
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
-                {filteredProducts.map((product) => (
+                {sortedProducts.map((product) => (
                   <article
                     key={product.id}
                     className="group overflow-hidden rounded-2xl border border-border bg-card transition duration-300 hover:-translate-y-1 hover:shadow-xl"
