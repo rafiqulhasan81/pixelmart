@@ -1,8 +1,8 @@
 
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 
 type FileTypeFilterProps = {
   initialSearch: string;
@@ -16,44 +16,28 @@ type FileTypeFilterProps = {
 const fileTypes = ["FIG", "PSD", "HTML", "ZIP", "AI"];
 
 export default function FileTypeFilter({
-  initialSearch,
-  initialCategory,
-  initialMinPrice,
-  initialMaxPrice,
-  initialRating,
   initialFileType,
 }: FileTypeFilterProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   const [fileType, setFileType] = useState(initialFileType);
+
+  // URL পরিবর্তন হলে File Type আপডেট করবে
+  useEffect(() => {
+    setFileType(initialFileType);
+  }, [initialFileType]);
 
   const handleFileTypeChange = (value: string) => {
     setFileType(value);
 
-    const params = new URLSearchParams();
-
-    if (initialSearch) {
-      params.set("search", initialSearch);
-    }
-
-    if (initialCategory) {
-      params.set("category", initialCategory);
-    }
-
-    if (initialMinPrice) {
-      params.set("minPrice", initialMinPrice);
-    }
-
-    if (initialMaxPrice) {
-      params.set("maxPrice", initialMaxPrice);
-    }
-
-    if (initialRating) {
-      params.set("rating", initialRating);
-    }
+    // বর্তমান URL-এর সব Query Parameter কপি করবে
+    const params = new URLSearchParams(searchParams.toString());
 
     if (value) {
       params.set("fileType", value);
+    } else {
+      params.delete("fileType");
     }
 
     const queryString = params.toString();

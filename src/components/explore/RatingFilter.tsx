@@ -1,8 +1,8 @@
 
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 
 type RatingFilterProps = {
   initialSearch: string;
@@ -19,39 +19,28 @@ const ratingOptions = [
 ];
 
 export default function RatingFilter({
-  initialSearch,
-  initialCategory,
-  initialMinPrice,
-  initialMaxPrice,
   initialRating,
 }: RatingFilterProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   const [rating, setRating] = useState(initialRating);
+
+  // URL পরিবর্তন হলে Rating Selection আপডেট করবে
+  useEffect(() => {
+    setRating(initialRating);
+  }, [initialRating]);
 
   const handleRatingChange = (value: string) => {
     setRating(value);
 
-    const params = new URLSearchParams();
-
-    if (initialSearch) {
-      params.set("search", initialSearch);
-    }
-
-    if (initialCategory) {
-      params.set("category", initialCategory);
-    }
-
-    if (initialMinPrice) {
-      params.set("minPrice", initialMinPrice);
-    }
-
-    if (initialMaxPrice) {
-      params.set("maxPrice", initialMaxPrice);
-    }
+    // বর্তমান URL-এর সব Query Parameter কপি করবে
+    const params = new URLSearchParams(searchParams.toString());
 
     if (value) {
       params.set("rating", value);
+    } else {
+      params.delete("rating");
     }
 
     const queryString = params.toString();
