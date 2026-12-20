@@ -24,15 +24,16 @@ export default function ProductFilters({
   const searchParams = useSearchParams();
 
   const handleCategoryChange = (category: string) => {
-    // URL-এর বর্তমান সব Query Parameter কপি করবে
     const params = new URLSearchParams(searchParams.toString());
 
-    // Category পরিবর্তন করবে
     if (category) {
       params.set("category", category);
     } else {
       params.delete("category");
     }
+
+    // Category পরিবর্তন হলে Page 1 থেকে শুরু হবে
+    params.delete("page");
 
     const queryString = params.toString();
 

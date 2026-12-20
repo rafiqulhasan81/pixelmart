@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
 type ProductSortProps = {
   initialSearch: string;
@@ -15,19 +15,13 @@ type ProductSortProps = {
 };
 
 export default function ProductSort({
-  initialSearch,
-  initialCategory,
-  initialMinPrice,
-  initialMaxPrice,
-  initialRating,
-  initialFileType,
   initialSort,
 }: ProductSortProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   const [sort, setSort] = useState(initialSort || "popular");
 
-  // URL পরিবর্তন হলে selected sorting option আপডেট হবে
   useEffect(() => {
     setSort(initialSort || "popular");
   }, [initialSort]);
@@ -35,18 +29,23 @@ export default function ProductSort({
   const handleSortChange = (value: string) => {
     setSort(value);
 
-    const params = new URLSearchParams();
+    // বর্তমান URL-এর সব Query Parameter কপি করবে
+    const params = new URLSearchParams(searchParams.toString());
 
-    if (initialSearch) params.set("search", initialSearch);
-    if (initialCategory) params.set("category", initialCategory);
-    if (initialMinPrice) params.set("minPrice", initialMinPrice);
-    if (initialMaxPrice) params.set("maxPrice", initialMaxPrice);
-    if (initialRating) params.set("rating", initialRating);
-    if (initialFileType) params.set("fileType", initialFileType);
+    if (value) {
+      params.set("sort", value);
+    } else {
+      params.delete("sort");
+    }
 
-    if (value) params.set("sort", value);
+    // Sort পরিবর্তন হলে Page 1 থেকে শুরু হবে
+    params.delete("page");
 
-    router.push(`/explore?${params.toString()}`);
+    const queryString = params.toString();
+
+    router.push(
+      queryString ? `/explore?${queryString}` : "/explore",
+    );
   };
 
   return (

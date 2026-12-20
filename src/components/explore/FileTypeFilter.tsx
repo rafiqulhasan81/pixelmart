@@ -23,7 +23,6 @@ export default function FileTypeFilter({
 
   const [fileType, setFileType] = useState(initialFileType);
 
-  // URL পরিবর্তন হলে File Type আপডেট করবে
   useEffect(() => {
     setFileType(initialFileType);
   }, [initialFileType]);
@@ -31,7 +30,6 @@ export default function FileTypeFilter({
   const handleFileTypeChange = (value: string) => {
     setFileType(value);
 
-    // বর্তমান URL-এর সব Query Parameter কপি করবে
     const params = new URLSearchParams(searchParams.toString());
 
     if (value) {
@@ -39,6 +37,9 @@ export default function FileTypeFilter({
     } else {
       params.delete("fileType");
     }
+
+    // File Type পরিবর্তন হলে Page 1 থেকে শুরু হবে
+    params.delete("page");
 
     const queryString = params.toString();
 

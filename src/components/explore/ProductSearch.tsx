@@ -2,7 +2,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
 type ProductSearchProps = {
   initialSearch: string;
@@ -12,19 +12,29 @@ export default function ProductSearch({
   initialSearch,
 }: ProductSearchProps) {
   const [searchQuery, setSearchQuery] = useState(initialSearch);
+
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   const handleSearch = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const query = searchQuery.trim();
 
-    if (!query) {
-      router.push("/explore");
-      return;
+    const params = new URLSearchParams(searchParams.toString());
+
+    if (query) {
+      params.set("search", query);
+    } else {
+      params.delete("search");
     }
 
-    router.push(`/explore?search=${encodeURIComponent(query)}`);
+    // নতুন Search করলে প্রথম পৃষ্ঠা থেকে শুরু হবে
+    params.delete("page");
+
+    const queryString = params.toString();
+
+    router.push(queryString ? `/explore?${queryString}` : "/explore");
   };
 
   return (

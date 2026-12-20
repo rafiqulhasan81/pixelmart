@@ -26,7 +26,6 @@ export default function RatingFilter({
 
   const [rating, setRating] = useState(initialRating);
 
-  // URL পরিবর্তন হলে Rating Selection আপডেট করবে
   useEffect(() => {
     setRating(initialRating);
   }, [initialRating]);
@@ -34,7 +33,6 @@ export default function RatingFilter({
   const handleRatingChange = (value: string) => {
     setRating(value);
 
-    // বর্তমান URL-এর সব Query Parameter কপি করবে
     const params = new URLSearchParams(searchParams.toString());
 
     if (value) {
@@ -42,6 +40,9 @@ export default function RatingFilter({
     } else {
       params.delete("rating");
     }
+
+    // Rating পরিবর্তন হলে Page 1 থেকে শুরু হবে
+    params.delete("page");
 
     const queryString = params.toString();
 

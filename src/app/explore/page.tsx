@@ -22,6 +22,7 @@ type ExplorePageProps = {
     rating?: string;
     fileType?: string;
     sort?: string;
+    page?: string;
   }>;
 };
 
@@ -36,6 +37,7 @@ export default async function ExplorePage({
     rating = "",
     fileType = "",
     sort = "popular",
+    page = "1",
   } = await searchParams;
 
   const query = search.trim().toLowerCase();
@@ -100,6 +102,55 @@ export default async function ExplorePage({
         );
     }
   });
+
+  // Step 3: Pagination
+  const productsPerPage = 4;
+
+  const totalProducts = sortedProducts.length;
+
+  const totalPages = Math.ceil(
+    totalProducts / productsPerPage,
+  );
+
+  const requestedPage = Math.max(1, Number(page) || 1);
+
+  const currentPage = Math.min(
+    requestedPage,
+    Math.max(totalPages, 1),
+  );
+
+  const startIndex = (currentPage - 1) * productsPerPage;
+
+  const paginatedProducts = sortedProducts.slice(
+    startIndex,
+    startIndex + productsPerPage,
+  );
+
+  // Step 4: Preserve Existing Query Parameters
+  const currentParams = new URLSearchParams();
+
+  if (search) currentParams.set("search", search);
+  if (category) currentParams.set("category", category);
+  if (minPrice) currentParams.set("minPrice", minPrice);
+  if (maxPrice) currentParams.set("maxPrice", maxPrice);
+  if (rating) currentParams.set("rating", rating);
+  if (fileType) currentParams.set("fileType", fileType);
+  if (sort) currentParams.set("sort", sort);
+
+  const getPageUrl = (pageNumber: number) => {
+    const params = new URLSearchParams(currentParams.toString());
+
+    params.set("page", String(pageNumber));
+
+    return `/explore?${params.toString()}`;
+  };
+
+  const firstProduct = totalProducts === 0 ? 0 : startIndex + 1;
+
+  const lastProduct = Math.min(
+    startIndex + productsPerPage,
+    totalProducts,
+  );
 
   return (
     <main className="min-h-screen bg-background">
@@ -208,7 +259,11 @@ export default async function ExplorePage({
               <p className="text-sm text-slate-600">
                 Showing{" "}
                 <span className="font-semibold text-foreground">
-                  {sortedProducts.length}
+                  {firstProduct}-{lastProduct}
+                </span>{" "}
+                of{" "}
+                <span className="font-semibold text-foreground">
+                  {totalProducts}
                 </span>{" "}
                 products
               </p>
@@ -219,9 +274,9 @@ export default async function ExplorePage({
             </div>
 
             {/* Product Grid / Empty State */}
-            {sortedProducts.length > 0 ? (
+            {paginatedProducts.length > 0 ? (
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
-                {sortedProducts.map((product) => (
+                {paginatedProducts.map((product) => (
                   <article
                     key={product.id}
                     className="group overflow-hidden rounded-2xl border border-border bg-card transition duration-300 hover:-translate-y-1 hover:shadow-xl"
@@ -303,12 +358,51 @@ export default async function ExplorePage({
               </div>
             )}
 
-            {/* Pagination Placeholder */}
-            <div className="mt-12 flex justify-center">
-              <p className="rounded-lg border border-border bg-card px-5 py-3 text-sm text-slate-500">
-                Pagination will be available soon.
-              </p>
-            </div>
+            {/* Pagination */}
+            {totalPages > 1 && (
+              <div className="mt-12 flex flex-wrap items-center justify-center gap-2">
+                {/* Previous Button */}
+                {currentPage > 1 && (
+                  <Link
+                    href={getPageUrl(currentPage - 1)}
+                    className="rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-foreground transition hover:bg-violet-100 hover:text-primary"
+                  >
+                    Previous
+                  </Link>
+                )}
+
+                {/* Page Numbers */}
+                {Array.from(
+                  { length: totalPages },
+                  (_, index) => index + 1,
+                ).map((pageNumber) => (
+                  <Link
+                    key={pageNumber}
+                    href={getPageUrl(pageNumber)}
+                    aria-current={
+                      currentPage === pageNumber ? "page" : undefined
+                    }
+                    className={`rounded-lg border px-4 py-2 text-sm font-semibold transition ${
+                      currentPage === pageNumber
+                        ? "border-primary bg-primary text-white"
+                        : "border-border bg-card text-foreground hover:bg-violet-100 hover:text-primary"
+                    }`}
+                  >
+                    {pageNumber}
+                  </Link>
+                ))}
+
+                {/* Next Button */}
+                {currentPage < totalPages && (
+                  <Link
+                    href={getPageUrl(currentPage + 1)}
+                    className="rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-foreground transition hover:bg-violet-100 hover:text-primary"
+                  >
+                    Next
+                  </Link>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </div>

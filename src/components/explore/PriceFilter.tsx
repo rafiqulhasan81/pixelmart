@@ -21,14 +21,12 @@ export default function PriceFilter({
   const [minPrice, setMinPrice] = useState(initialMinPrice);
   const [maxPrice, setMaxPrice] = useState(initialMaxPrice);
 
-  // URL পরিবর্তন হলে Input-এর মান আপডেট করবে
   useEffect(() => {
     setMinPrice(initialMinPrice);
     setMaxPrice(initialMaxPrice);
   }, [initialMinPrice, initialMaxPrice]);
 
   const handlePriceFilter = () => {
-    // বর্তমান URL-এর সব Query Parameter কপি করবে
     const params = new URLSearchParams(searchParams.toString());
 
     if (minPrice) {
@@ -43,6 +41,9 @@ export default function PriceFilter({
       params.delete("maxPrice");
     }
 
+    // Price পরিবর্তন হলে Page 1 থেকে শুরু হবে
+    params.delete("page");
+
     const queryString = params.toString();
 
     router.push(
@@ -54,11 +55,13 @@ export default function PriceFilter({
     setMinPrice("");
     setMaxPrice("");
 
-    // শুধু Price Parameter মুছে ফেলবে
     const params = new URLSearchParams(searchParams.toString());
 
     params.delete("minPrice");
     params.delete("maxPrice");
+
+    // Price Clear করলেও Page 1 থেকে শুরু হবে
+    params.delete("page");
 
     const queryString = params.toString();
 
