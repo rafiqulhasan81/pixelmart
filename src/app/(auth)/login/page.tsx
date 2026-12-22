@@ -21,7 +21,7 @@ export default function LoginPage() {
     try {
       setLoading(true);
 
-      const { error } = await authClient.signIn.email({
+      const { data, error } = await authClient.signIn.email({
         email,
         password,
       });
@@ -30,7 +30,18 @@ export default function LoginPage() {
         throw new Error(error.message || "Login failed.");
       }
 
-      router.push("/dashboard/buyer");
+      const role = data?.user.role;
+
+      if (role === "admin") {
+        router.push("/dashboard/admin");
+      } else if (role === "seller") {
+        router.push("/dashboard/seller");
+      } else if (role === "buyer") {
+        router.push("/dashboard/buyer");
+      } else {
+        throw new Error("Your account role is not recognized.");
+      }
+
       router.refresh();
     } catch (error) {
       setMessage(
