@@ -19,5 +19,6 @@ if (process.env.NODE_ENV !== "production") {
 }
 
 const db = client.db();
+console.log("Frontend Auth Database:", db.databaseName);
 
 export { client, db };

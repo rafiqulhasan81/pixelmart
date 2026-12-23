@@ -1,17 +1,11 @@
 
-import Image from "next/image";
 import Link from "next/link";
-
-import { exploreProducts } from "@/data/exploreProducts";
+import { Suspense } from "react";
 
 import ProductSearch from "@/components/explore/ProductSearch";
 import ProductFilters from "@/components/explore/ProductFilters";
 import PriceFilter from "@/components/explore/PriceFilter";
-import RatingFilter from "@/components/explore/RatingFilter";
-import FileTypeFilter from "@/components/explore/FileTypeFilter";
 import ProductSort from "@/components/explore/ProductSort";
-
-export const instant = false;
 
 type ExplorePageProps = {
   searchParams: Promise<{
@@ -19,14 +13,47 @@ type ExplorePageProps = {
     category?: string;
     minPrice?: string;
     maxPrice?: string;
-    rating?: string;
-    fileType?: string;
     sort?: string;
     page?: string;
   }>;
 };
 
-export default async function ExplorePage({
+type Product = {
+  _id: string;
+  title: string;
+  description: string;
+  price: number;
+  category: string;
+  imageUrl?: string;
+  sellerName: string;
+  createdAt: string;
+};
+
+type Pagination = {
+  currentPage: number;
+  limit: number;
+  totalProducts: number;
+  totalPages: number;
+  hasNextPage: boolean;
+  hasPreviousPage: boolean;
+};
+
+type ApiResponse = {
+  success: boolean;
+  products: Product[];
+  pagination: Pagination;
+};
+
+const emptyPagination: Pagination = {
+  currentPage: 1,
+  limit: 12,
+  totalProducts: 0,
+  totalPages: 0,
+  hasNextPage: false,
+  hasPreviousPage: false,
+};
+
+async function ExploreContent({
   searchParams,
 }: ExplorePageProps) {
   const {
@@ -34,122 +61,82 @@ export default async function ExplorePage({
     category = "",
     minPrice = "",
     maxPrice = "",
-    rating = "",
-    fileType = "",
     sort = "popular",
     page = "1",
   } = await searchParams;
 
-  const query = search.trim().toLowerCase();
+  // Prepare API query parameters
+  const params = new URLSearchParams();
 
-  const min = minPrice ? Number(minPrice) : 0;
-  const max = maxPrice ? Number(maxPrice) : Infinity;
-  const minRating = rating ? Number(rating) : 0;
+  if (search) params.set("search", search);
+  if (category) params.set("category", category);
+  if (minPrice) params.set("minPrice", minPrice);
+  if (maxPrice) params.set("maxPrice", maxPrice);
 
-  // Step 1: Filter Products
-  const filteredProducts = exploreProducts.filter((product) => {
-    const matchesSearch =
-      !query ||
-      product.name.toLowerCase().includes(query) ||
-      product.creator.toLowerCase().includes(query) ||
-      product.software.toLowerCase().includes(query) ||
-      product.fileType.toLowerCase().includes(query);
+  params.set("sort", sort);
+  params.set("page", page);
+  params.set("limit", "12");
 
-    const matchesCategory =
-      !category || product.category === category;
+  const apiUrl =
+    process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
-    const matchesMinPrice = product.price >= min;
-    const matchesMaxPrice = product.price <= max;
+  let products: Product[] = [];
+  let pagination = emptyPagination;
+  let apiError = false;
 
-    const matchesRating = product.rating >= minRating;
-
-    const matchesFileType =
-      !fileType || product.fileType === fileType;
-
-    return (
-      matchesSearch &&
-      matchesCategory &&
-      matchesMinPrice &&
-      matchesMaxPrice &&
-      matchesRating &&
-      matchesFileType
+  // Fetch approved products from Backend
+  try {
+    const response = await fetch(
+      `${apiUrl.replace(/\/$/, "")}/api/public/products?${params.toString()}`,
+      {
+        cache: "no-store",
+      }
     );
-  });
 
-  // Step 2: Sort Filtered Products
-  const sortedProducts = [...filteredProducts].sort((a, b) => {
-    switch (sort) {
-      case "price-low":
-        return a.price - b.price;
-
-      case "price-high":
-        return b.price - a.price;
-
-      case "recent":
-        return (
-          new Date(b.createdAt).getTime() -
-          new Date(a.createdAt).getTime()
-        );
-
-      case "best-selling":
-        return b.purchaseCount - a.purchaseCount;
-
-      case "popular":
-      default:
-        return (
-          b.rating - a.rating ||
-          b.purchaseCount - a.purchaseCount
-        );
+    if (!response.ok) {
+      throw new Error("Failed to fetch products.");
     }
-  });
 
-  // Step 3: Pagination
-  const productsPerPage = 4;
+    const data: ApiResponse = await response.json();
 
-  const totalProducts = sortedProducts.length;
+    if (data.success) {
+      products = Array.isArray(data.products) ? data.products : [];
+      pagination = data.pagination || emptyPagination;
+    } else {
+      apiError = true;
+    }
+  } catch (error) {
+    console.error("Explore Products Fetch Error:", error);
+    apiError = true;
+  }
 
-  const totalPages = Math.ceil(
-    totalProducts / productsPerPage,
-  );
-
-  const requestedPage = Math.max(1, Number(page) || 1);
-
-  const currentPage = Math.min(
-    requestedPage,
-    Math.max(totalPages, 1),
-  );
-
-  const startIndex = (currentPage - 1) * productsPerPage;
-
-  const paginatedProducts = sortedProducts.slice(
-    startIndex,
-    startIndex + productsPerPage,
-  );
-
-  // Step 4: Preserve Existing Query Parameters
+  // Preserve current query parameters for pagination
   const currentParams = new URLSearchParams();
 
   if (search) currentParams.set("search", search);
   if (category) currentParams.set("category", category);
   if (minPrice) currentParams.set("minPrice", minPrice);
   if (maxPrice) currentParams.set("maxPrice", maxPrice);
-  if (rating) currentParams.set("rating", rating);
-  if (fileType) currentParams.set("fileType", fileType);
   if (sort) currentParams.set("sort", sort);
 
   const getPageUrl = (pageNumber: number) => {
     const params = new URLSearchParams(currentParams.toString());
-
     params.set("page", String(pageNumber));
 
     return `/explore?${params.toString()}`;
   };
 
-  const firstProduct = totalProducts === 0 ? 0 : startIndex + 1;
+  const currentPage = pagination.currentPage;
+  const totalProducts = pagination.totalProducts;
+
+  const firstProduct =
+    totalProducts === 0
+      ? 0
+      : (currentPage - 1) * pagination.limit + 1;
 
   const lastProduct = Math.min(
-    startIndex + productsPerPage,
-    totalProducts,
+    currentPage * pagination.limit,
+    totalProducts
   );
 
   return (
@@ -204,37 +191,6 @@ export default async function ExplorePage({
                 initialMaxPrice={maxPrice}
               />
             </div>
-
-            {/* Rating */}
-            <div className="mt-7 border-t border-border pt-6">
-              <h3 className="mb-4 font-semibold text-foreground">
-                Minimum Rating
-              </h3>
-
-              <RatingFilter
-                initialSearch={search}
-                initialCategory={category}
-                initialMinPrice={minPrice}
-                initialMaxPrice={maxPrice}
-                initialRating={rating}
-              />
-            </div>
-
-            {/* File Type */}
-            <div className="mt-7 border-t border-border pt-6">
-              <h3 className="mb-4 font-semibold text-foreground">
-                File Type
-              </h3>
-
-              <FileTypeFilter
-                initialSearch={search}
-                initialCategory={category}
-                initialMinPrice={minPrice}
-                initialMaxPrice={maxPrice}
-                initialRating={rating}
-                initialFileType={fileType}
-              />
-            </div>
           </aside>
 
           {/* Product Content */}
@@ -248,8 +204,8 @@ export default async function ExplorePage({
                 initialCategory={category}
                 initialMinPrice={minPrice}
                 initialMaxPrice={maxPrice}
-                initialRating={rating}
-                initialFileType={fileType}
+                initialRating=""
+                initialFileType=""
                 initialSort={sort}
               />
             </div>
@@ -269,30 +225,47 @@ export default async function ExplorePage({
               </p>
 
               <span className="text-xs text-slate-500">
-                Demo Products
+                Approved Products
               </span>
             </div>
 
-            {/* Product Grid / Empty State */}
-            {paginatedProducts.length > 0 ? (
+            {/* API Error */}
+            {apiError ? (
+              <div className="rounded-2xl border border-red-200 bg-red-50 px-6 py-12 text-center">
+                <h2 className="text-xl font-bold text-red-700">
+                  Unable to Load Products
+                </h2>
+
+                <p className="mt-3 text-sm text-red-600">
+                  Something went wrong while connecting to the server.
+                  Please try again later.
+                </p>
+              </div>
+            ) : products.length > 0 ? (
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
-                {paginatedProducts.map((product) => (
+                {products.map((product) => (
                   <article
-                    key={product.id}
+                    key={product._id}
                     className="group overflow-hidden rounded-2xl border border-border bg-card transition duration-300 hover:-translate-y-1 hover:shadow-xl"
                   >
                     <Link
-                      href={`/products/${product.id}`}
-                      className="relative block aspect-[3/2] overflow-hidden bg-violet-50"
+                      href={`/products/${product._id}`}
+                      className="relative flex aspect-[3/2] items-center justify-center overflow-hidden bg-violet-50"
                     >
-                      <Image
-                        src={product.image}
-                        alt={product.name}
-                        fill
-                        unoptimized
-                        sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
-                        className="object-cover transition duration-500 group-hover:scale-105"
-                      />
+                      {product.imageUrl ? (
+                        <img
+                          src={product.imageUrl}
+                          alt={product.title}
+                          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-violet-400">
+                          <span className="text-5xl">📦</span>
+                          <span className="text-sm font-medium">
+                            No Product Image
+                          </span>
+                        </div>
+                      )}
                     </Link>
 
                     <div className="p-5">
@@ -301,32 +274,36 @@ export default async function ExplorePage({
                           {product.category}
                         </span>
 
-                        <span className="text-sm text-amber-500">
-                          ★ {product.rating.toFixed(1)}
+                        <span className="text-xs text-green-600">
+                          Approved
                         </span>
                       </div>
 
                       <h2 className="mt-4 font-bold text-foreground transition group-hover:text-accent">
-                        {product.name}
+                        {product.title}
                       </h2>
 
-                      <p className="mt-2 text-sm text-slate-500">
-                        By {product.creator}
+                      <p className="mt-2 line-clamp-2 text-sm text-slate-500">
+                        {product.description}
+                      </p>
+
+                      <p className="mt-3 text-sm text-slate-500">
+                        By {product.sellerName}
                       </p>
 
                       <div className="mt-4 flex items-center justify-between border-t border-border pt-4">
                         <div>
                           <p className="text-lg font-bold text-primary">
-                            ${product.price}
+                            ${product.price.toFixed(2)}
                           </p>
 
                           <p className="mt-1 text-xs text-slate-500">
-                            {product.purchaseCount} purchases
+                            Digital Product
                           </p>
                         </div>
 
                         <Link
-                          href={`/products/${product.id}`}
+                          href={`/products/${product._id}`}
                           className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-accent"
                         >
                           View Details
@@ -345,8 +322,8 @@ export default async function ExplorePage({
                 </h2>
 
                 <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-slate-500">
-                  We couldn't find any products matching your filters.
-                  Try changing your search or selected filters.
+                  We couldn't find any approved products matching your
+                  search or filters.
                 </p>
 
                 <Link
@@ -359,10 +336,9 @@ export default async function ExplorePage({
             )}
 
             {/* Pagination */}
-            {totalPages > 1 && (
+            {pagination.totalPages > 1 && (
               <div className="mt-12 flex flex-wrap items-center justify-center gap-2">
-                {/* Previous Button */}
-                {currentPage > 1 && (
+                {pagination.hasPreviousPage && (
                   <Link
                     href={getPageUrl(currentPage - 1)}
                     className="rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-foreground transition hover:bg-violet-100 hover:text-primary"
@@ -371,10 +347,9 @@ export default async function ExplorePage({
                   </Link>
                 )}
 
-                {/* Page Numbers */}
                 {Array.from(
-                  { length: totalPages },
-                  (_, index) => index + 1,
+                  { length: pagination.totalPages },
+                  (_, index) => index + 1
                 ).map((pageNumber) => (
                   <Link
                     key={pageNumber}
@@ -392,8 +367,7 @@ export default async function ExplorePage({
                   </Link>
                 ))}
 
-                {/* Next Button */}
-                {currentPage < totalPages && (
+                {pagination.hasNextPage && (
                   <Link
                     href={getPageUrl(currentPage + 1)}
                     className="rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-foreground transition hover:bg-violet-100 hover:text-primary"
@@ -407,5 +381,23 @@ export default async function ExplorePage({
         </div>
       </div>
     </main>
+  );
+}
+
+export default function ExplorePage({
+  searchParams,
+}: ExplorePageProps) {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen bg-background px-6 py-20 text-center">
+          <p className="text-lg font-medium text-foreground">
+            Loading products...
+          </p>
+        </main>
+      }
+    >
+      <ExploreContent searchParams={searchParams} />
+    </Suspense>
   );
 }
