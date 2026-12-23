@@ -1,6 +1,7 @@
 
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth-server";
 import DashboardHeader from "@/components/shared/DashboardHeader";
 
@@ -41,14 +42,20 @@ async function BuyerDashboardContent() {
           </p>
         </div>
 
-        <div className="rounded-xl border border-border bg-card p-6">
+        <Link
+          href="/dashboard/buyer/profile"
+          className="block rounded-xl border border-border bg-card p-6 transition hover:border-primary hover:shadow-md"
+        >
           <h2 className="text-lg font-semibold">
             My Profile
           </h2>
           <p className="mt-2 text-sm text-foreground/60">
             View and update your account information.
           </p>
-        </div>
+          <span className="mt-4 inline-block text-sm font-semibold text-primary">
+            Manage Profile →
+          </span>
+        </Link>
       </div>
     </>
   );

@@ -20,6 +20,24 @@ export const auth = betterAuth({
         defaultValue: "buyer",
         input: false,
       },
+
+      phone: {
+        type: "string",
+        required: false,
+        input: false,
+      },
+
+      city: {
+        type: "string",
+        required: false,
+        input: false,
+      },
+
+      address: {
+        type: "string",
+        required: false,
+        input: false,
+      },
     },
   },
 });
