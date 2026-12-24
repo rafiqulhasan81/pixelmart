@@ -1,6 +1,7 @@
 
-import { connection } from "next/server";
 import Link from "next/link";
+
+export const instant = false;
 
 type PaymentSuccessPageProps = {
   searchParams: Promise<{
@@ -11,14 +12,11 @@ type PaymentSuccessPageProps = {
 export default async function PaymentSuccessPage({
   searchParams,
 }: PaymentSuccessPageProps) {
-  await connection();
-
   const { orderId } = await searchParams;
 
   return (
     <main className="min-h-screen bg-[#08080d] px-4 py-20 text-white">
       <div className="mx-auto max-w-xl rounded-2xl border border-green-500/20 bg-[#12121a] p-8 text-center shadow-xl">
-
         <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-green-500/10 text-4xl text-green-400">
           ✓
         </div>
