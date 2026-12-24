@@ -1,4 +1,5 @@
 
+import { connection } from "next/server";
 import Link from "next/link";
 
 type PaymentSuccessPageProps = {
@@ -10,6 +11,8 @@ type PaymentSuccessPageProps = {
 export default async function PaymentSuccessPage({
   searchParams,
 }: PaymentSuccessPageProps) {
+  await connection();
+
   const { orderId } = await searchParams;
 
   return (
@@ -25,7 +28,7 @@ export default async function PaymentSuccessPage({
         </h1>
 
         <p className="mb-8 text-gray-400">
-          Your payment has been verified successfully.
+          Your payment has been received.
           Thank you for purchasing from PixelMart.
         </p>
 

@@ -21,12 +21,20 @@ type ExplorePageProps = {
 type Product = {
   _id: string;
   title: string;
-  description: string;
+  description?: string;
+  shortDescription?: string;
+  fullDescription?: string;
   price: number;
+  discountPrice?: number | null;
   category: string;
   imageUrl?: string;
-  sellerName: string;
+  previewImages?: string[];
+  sellerName?: string;
   createdAt: string;
+  averageRating?: number;
+  reviewCount?: number;
+  totalSales?: number;
+  features?: string[];
 };
 
 type Pagination = {
@@ -65,7 +73,6 @@ async function ExploreContent({
     page = "1",
   } = await searchParams;
 
-  // Prepare API query parameters
   const params = new URLSearchParams();
 
   if (search) params.set("search", search);
@@ -84,7 +91,6 @@ async function ExploreContent({
   let pagination = emptyPagination;
   let apiError = false;
 
-  // Fetch approved products from Backend
   try {
     const response = await fetch(
       `${apiUrl.replace(/\/$/, "")}/api/public/products?${params.toString()}`,
@@ -166,7 +172,6 @@ async function ExploreContent({
               Filters
             </h2>
 
-            {/* Category */}
             <div className="mt-7">
               <h3 className="mb-4 font-semibold text-foreground">
                 Categories
@@ -178,7 +183,6 @@ async function ExploreContent({
               />
             </div>
 
-            {/* Price */}
             <div className="mt-7 border-t border-border pt-6">
               <h3 className="mb-4 font-semibold text-foreground">
                 Price Range
@@ -243,75 +247,153 @@ async function ExploreContent({
               </div>
             ) : products.length > 0 ? (
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
-                {products.map((product) => (
-                  <article
-                    key={product._id}
-                    className="group overflow-hidden rounded-2xl border border-border bg-card transition duration-300 hover:-translate-y-1 hover:shadow-xl"
-                  >
-                    <Link
-                      href={`/products/${product._id}`}
-                      className="relative flex aspect-[3/2] items-center justify-center overflow-hidden bg-violet-50"
+                {products.map((product) => {
+                  const regularPrice = Number(product.price) || 0;
+                  const discountPrice =
+                    product.discountPrice == null
+                      ? null
+                      : Number(product.discountPrice);
+
+                  const hasDiscount =
+                    discountPrice !== null &&
+                    Number.isFinite(discountPrice) &&
+                    discountPrice > 0 &&
+                    discountPrice < regularPrice;
+
+                  const rating = Number(product.averageRating) || 0;
+                  const reviewCount = Number(product.reviewCount) || 0;
+
+                  const productDescription =
+                    product.shortDescription ||
+                    product.description ||
+                    "Discover this digital product and explore its features.";
+
+                  return (
+                    <article
+                      key={product._id}
+                      className="group overflow-hidden rounded-2xl border border-border bg-card transition duration-300 hover:-translate-y-1 hover:shadow-xl"
                     >
-                      {product.imageUrl ? (
-                        <img
-                          src={product.imageUrl}
-                          alt={product.title}
-                          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                        />
-                      ) : (
-                        <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-violet-400">
-                          <span className="text-5xl">📦</span>
-                          <span className="text-sm font-medium">
-                            No Product Image
+                      {/* Product Thumbnail */}
+                      <Link
+                        href={`/products/${product._id}`}
+                        className="relative flex aspect-[3/2] items-center justify-center overflow-hidden bg-violet-50"
+                      >
+                        {product.imageUrl ? (
+                          <img
+                            src={product.imageUrl}
+                            alt={product.title}
+                            loading="lazy"
+                            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-violet-400">
+                            <span className="text-5xl">📦</span>
+                            <span className="text-sm font-medium">
+                              No Product Image
+                            </span>
+                          </div>
+                        )}
+
+                        {hasDiscount && (
+                          <span className="absolute left-3 top-3 rounded-full bg-red-600 px-3 py-1 text-xs font-bold text-white shadow">
+                            SALE
+                          </span>
+                        )}
+                      </Link>
+
+                      <div className="p-5">
+                        {/* Category and Status */}
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="rounded-full bg-violet-100 px-3 py-1 text-xs font-medium text-accent">
+                            {product.category}
+                          </span>
+
+                          <span className="text-xs text-green-600">
+                            Approved
                           </span>
                         </div>
-                      )}
-                    </Link>
 
-                    <div className="p-5">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="rounded-full bg-violet-100 px-3 py-1 text-xs font-medium text-accent">
-                          {product.category}
-                        </span>
+                        {/* Product Title */}
+                        <h2 className="mt-4 font-bold text-foreground transition group-hover:text-accent">
+                          <Link href={`/products/${product._id}`}>
+                            {product.title}
+                          </Link>
+                        </h2>
 
-                        <span className="text-xs text-green-600">
-                          Approved
-                        </span>
-                      </div>
+                        {/* Short Description */}
+                        <p className="mt-2 line-clamp-2 min-h-10 text-sm leading-5 text-slate-500">
+                          {productDescription}
+                        </p>
 
-                      <h2 className="mt-4 font-bold text-foreground transition group-hover:text-accent">
-                        {product.title}
-                      </h2>
+                        {/* Seller */}
+                        <p className="mt-3 text-sm text-slate-500">
+                          By{" "}
+                          <span className="font-semibold text-foreground">
+                            {product.sellerName || "Unknown Seller"}
+                          </span>
+                        </p>
 
-                      <p className="mt-2 line-clamp-2 text-sm text-slate-500">
-                        {product.description}
-                      </p>
+                        {/* Rating */}
+                        <div className="mt-3 flex items-center gap-2">
+                          {reviewCount > 0 ? (
+                            <>
+                              <span className="text-amber-500">
+                                {"★".repeat(
+                                  Math.max(
+                                    0,
+                                    Math.min(5, Math.round(rating))
+                                  )
+                                )}
+                              </span>
 
-                      <p className="mt-3 text-sm text-slate-500">
-                        By {product.sellerName}
-                      </p>
+                              <span className="text-xs font-semibold text-foreground">
+                                {rating.toFixed(1)}
+                              </span>
 
-                      <div className="mt-4 flex items-center justify-between border-t border-border pt-4">
-                        <div>
-                          <p className="text-lg font-bold text-primary">
-                            ${product.price.toFixed(2)}
-                          </p>
-
-                          <p className="mt-1 text-xs text-slate-500">
-                            Digital Product
-                          </p>
+                              <span className="text-xs text-slate-500">
+                                ({reviewCount} reviews)
+                              </span>
+                            </>
+                          ) : (
+                            <span className="text-xs text-slate-500">
+                              No reviews yet
+                            </span>
+                          )}
                         </div>
 
-                        <Link
-                          href={`/products/${product._id}`}
-                          className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-accent"
-                        >
-                          View Details
-                        </Link>
+                        {/* Price and Details */}
+                        <div className="mt-4 flex items-center justify-between gap-3 border-t border-border pt-4">
+                          <div>
+                            {hasDiscount && (
+                              <p className="text-sm text-slate-400 line-through">
+                                ${regularPrice.toFixed(2)}
+                              </p>
+                            )}
+
+                            <p className="text-lg font-bold text-primary">
+                              $
+                              {(hasDiscount
+                                ? discountPrice
+                                : regularPrice
+                              ).toFixed(2)}
+                            </p>
+
+                            <p className="mt-1 text-xs text-slate-500">
+                              Digital Product
+                            </p>
+                          </div>
+
+                          <Link
+                            href={`/products/${product._id}`}
+                            className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-accent"
+                          >
+                            View Details
+                          </Link>
+                        </div>
                       </div>
-                    </div>
-                  </article>
-                ))}
+                    </article>
+                  );
+                })}
               </div>
             ) : (
               <div className="rounded-2xl border border-border bg-card px-6 py-16 text-center">

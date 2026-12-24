@@ -1,5 +1,6 @@
 
 import { Suspense } from "react";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth-server";
 import DashboardHeader from "@/components/shared/DashboardHeader";
@@ -61,12 +62,25 @@ async function AdminDashboardContent() {
           </p>
         </div>
 
-        <div className="rounded-xl border border-border bg-card p-6">
-          <h2 className="text-lg font-semibold">Reviews</h2>
+        <Link
+          href="/dashboard/admin/reviews"
+          className="group rounded-xl border border-border bg-card p-6 transition hover:border-primary hover:shadow-md"
+        >
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-semibold">Reviews</h2>
+            <span className="text-foreground/50 transition group-hover:translate-x-1 group-hover:text-primary">
+              →
+            </span>
+          </div>
+
           <p className="mt-2 text-sm text-foreground/60">
-            Manage customer reviews.
+            View and manage customer reviews.
           </p>
-        </div>
+
+          <p className="mt-4 text-sm font-medium text-primary">
+            Manage Reviews →
+          </p>
+        </Link>
       </div>
     </section>
   );

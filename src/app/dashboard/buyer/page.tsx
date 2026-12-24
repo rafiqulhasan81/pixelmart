@@ -24,24 +24,44 @@ async function BuyerDashboardContent() {
       />
 
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        <div className="rounded-xl border border-border bg-card p-6">
+
+        {/* My Purchases */}
+        <Link
+          href="/dashboard/buyer/purchases"
+          className="block rounded-xl border border-border bg-card p-6 transition hover:border-primary hover:shadow-md"
+        >
           <h2 className="text-lg font-semibold">
             My Purchases
           </h2>
-          <p className="mt-2 text-sm text-foreground/60">
-            View your purchased digital products.
-          </p>
-        </div>
 
-        <div className="rounded-xl border border-border bg-card p-6">
+          <p className="mt-2 text-sm text-foreground/60">
+            View your purchased digital products and download your files.
+          </p>
+
+          <span className="mt-4 inline-block text-sm font-semibold text-primary">
+            View Purchases →
+          </span>
+        </Link>
+
+        {/* My Reviews */}
+        <Link
+          href="/dashboard/buyer/reviews"
+          className="block rounded-xl border border-border bg-card p-6 transition hover:border-primary hover:shadow-md"
+        >
           <h2 className="text-lg font-semibold">
             My Reviews
           </h2>
-          <p className="mt-2 text-sm text-foreground/60">
-            Manage your product reviews.
-          </p>
-        </div>
 
+          <p className="mt-2 text-sm text-foreground/60">
+            View, write, and manage your product reviews.
+          </p>
+
+          <span className="mt-4 inline-block text-sm font-semibold text-primary">
+            Manage Reviews →
+          </span>
+        </Link>
+
+        {/* My Profile */}
         <Link
           href="/dashboard/buyer/profile"
           className="block rounded-xl border border-border bg-card p-6 transition hover:border-primary hover:shadow-md"
@@ -49,13 +69,16 @@ async function BuyerDashboardContent() {
           <h2 className="text-lg font-semibold">
             My Profile
           </h2>
+
           <p className="mt-2 text-sm text-foreground/60">
             View and update your account information.
           </p>
+
           <span className="mt-4 inline-block text-sm font-semibold text-primary">
             Manage Profile →
           </span>
         </Link>
+
       </div>
     </>
   );
