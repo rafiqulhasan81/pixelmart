@@ -4,6 +4,12 @@ import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { client, db } from "@/lib/db";
 
 export const auth = betterAuth({
+  // Allow both production and local development origins
+  trustedOrigins: [
+    "https://pixelmart-sooty.vercel.app",
+    "http://localhost:3000",
+  ],
+
   database: mongodbAdapter(db, {
     client,
   }),
