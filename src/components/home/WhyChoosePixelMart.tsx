@@ -1,4 +1,8 @@
 
+"use client";
+
+import { motion } from "motion/react";
+
 const features = [
   {
     icon: "✦",
@@ -26,12 +30,39 @@ const features = [
   },
 ];
 
+const itemVariants = {
+  hidden: {
+    opacity: 0,
+    y: 100,
+    scale: 0.9,
+  },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: {
+      duration: 1.1,
+      ease: [0.22, 1, 0.36, 1] as const,
+    },
+  },
+};
+
 export default function WhyChoosePixelMart() {
   return (
     <section className="w-full bg-background py-20">
       <div className="mx-auto max-w-7xl px-6">
+
         {/* Section Heading */}
-        <div className="mx-auto mb-14 max-w-2xl text-center">
+        <motion.div
+          variants={itemVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{
+            once: false,
+            amount: 0.2,
+          }}
+          className="mx-auto mb-14 max-w-2xl text-center"
+        >
           <span className="mb-3 inline-block rounded-full bg-violet-100 px-4 py-2 text-sm font-semibold text-accent">
             Why PixelMart?
           </span>
@@ -44,14 +75,31 @@ export default function WhyChoosePixelMart() {
             Whether you are looking for creative resources or ready to
             sell your own work, PixelMart makes the journey easier.
           </p>
-        </div>
+        </motion.div>
 
         {/* Feature Cards */}
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {features.map((feature, index) => (
-            <div
+            <motion.div
               key={feature.title}
-              className="group rounded-2xl border border-border bg-card p-7 transition duration-300 hover:-translate-y-2 hover:border-accent hover:shadow-xl"
+              variants={itemVariants}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{
+                once: false,
+                amount: 0.2,
+              }}
+              transition={{
+                duration: 1.1,
+                delay: index * 0.3,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              whileHover={{
+                y: -10,
+                scale: 1.02,
+                transition: { duration: 0.25 },
+              }}
+              className="group rounded-2xl border border-border bg-card p-7 hover:border-accent hover:shadow-xl"
             >
               <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-100 text-2xl transition duration-300 group-hover:bg-primary group-hover:text-white">
                 {feature.icon}
@@ -66,7 +114,7 @@ export default function WhyChoosePixelMart() {
               </p>
 
               <div className="mt-6 h-1 w-10 rounded-full bg-accent transition-all duration-300 group-hover:w-20" />
-            </div>
+            </motion.div>
           ))}
         </div>
       </div>

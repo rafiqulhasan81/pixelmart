@@ -3,6 +3,49 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { motion } from "motion/react";
+
+const containerVariants = {
+  hidden: {},
+  visible: {
+    transition: {
+      staggerChildren: 0.18,
+    },
+  },
+};
+
+const itemVariants = {
+  hidden: {
+    opacity: 0,
+    y: 35,
+  },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.8,
+      ease: [0.22, 1, 0.36, 1] as const,
+    },
+  },
+};
+
+const showcaseVariants = {
+  hidden: {
+    opacity: 0,
+    y: 40,
+    scale: 0.94,
+  },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: {
+      duration: 1,
+      delay: 0.3,
+      ease: [0.22, 1, 0.36, 1] as const,
+    },
+  },
+};
 
 export default function Hero() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -32,29 +75,44 @@ export default function Hero() {
         <div className="grid grid-cols-1 items-center gap-12 md:grid-cols-2 lg:gap-16">
 
           {/* Left Content */}
-          <div className="flex flex-col items-start gap-6">
+          <motion.div
+            variants={containerVariants}
+            initial="hidden"
+            animate="visible"
+            className="flex flex-col items-start gap-6"
+          >
 
             {/* Badge */}
-            <div className="rounded-full border border-accent/20 bg-accent/5 px-4 py-2">
+            <motion.div
+              variants={itemVariants}
+              className="rounded-full border border-accent/20 bg-accent/5 px-4 py-2"
+            >
               <p className="text-sm font-medium text-accent">
                 ✦ The Marketplace for Creators
               </p>
-            </div>
+            </motion.div>
 
             {/* Heading */}
-            <h1 className="text-4xl font-bold leading-tight tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+            <motion.h1
+              variants={itemVariants}
+              className="text-4xl font-bold leading-tight tracking-tight text-foreground sm:text-5xl lg:text-6xl"
+            >
               Create Something{" "}
               <span className="text-accent">Amazing.</span>
-            </h1>
+            </motion.h1>
 
             {/* Description */}
-            <p className="max-w-xl text-base leading-8 text-slate-600 sm:text-lg">
+            <motion.p
+              variants={itemVariants}
+              className="max-w-xl text-base leading-8 text-slate-600 sm:text-lg"
+            >
               Discover premium digital assets, creative templates,
               UI kits and tools to bring your ideas to life.
-            </p>
+            </motion.p>
 
             {/* Search Bar */}
-            <form
+            <motion.form
+              variants={itemVariants}
               onSubmit={(event) => {
                 event.preventDefault();
                 handleSearch();
@@ -71,29 +129,45 @@ export default function Hero() {
                 className="min-w-0 flex-1 bg-transparent px-2 py-3 text-sm text-foreground outline-none placeholder:text-slate-400"
               />
 
-              <button
+              <motion.button
                 type="submit"
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.96 }}
                 className="rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-accent"
               >
                 Search
-              </button>
-            </form>
+              </motion.button>
+            </motion.form>
 
             {/* Explore Button */}
-            <a
+            <motion.a
+              variants={itemVariants}
               href="/explore"
+              whileHover={{ scale: 1.05, y: -3 }}
+              whileTap={{ scale: 0.97 }}
               className="rounded-lg bg-primary px-7 py-3.5 font-semibold text-white transition-colors hover:bg-accent"
             >
               Explore Products →
-            </a>
+            </motion.a>
 
-          </div>
+          </motion.div>
 
           {/* Right Content - Product Showcase */}
-          <div className="relative">
+          <motion.div
+            variants={showcaseVariants}
+            initial="hidden"
+            animate="visible"
+            className="relative"
+          >
 
             {/* Main Product Card */}
-            <div className="overflow-hidden rounded-2xl border border-border bg-card p-4 shadow-xl">
+            <motion.div
+              whileHover={{
+                y: -6,
+                transition: { duration: 0.3 },
+              }}
+              className="overflow-hidden rounded-2xl border border-border bg-card p-4 shadow-xl"
+            >
 
               <div className="flex items-center justify-between">
                 <span className="text-sm font-semibold text-foreground">
@@ -150,13 +224,22 @@ export default function Hero() {
 
               </div>
 
-            </div>
+            </motion.div>
 
             {/* Product Categories */}
-            <div className="mt-5 grid grid-cols-2 gap-4">
+            <motion.div
+              variants={containerVariants}
+              initial="hidden"
+              animate="visible"
+              className="mt-5 grid grid-cols-2 gap-4"
+            >
 
               {/* Graphics Card */}
-              <div className="rounded-xl border border-border bg-card p-4 shadow-sm">
+              <motion.div
+                variants={itemVariants}
+                whileHover={{ y: -6, scale: 1.02 }}
+                className="rounded-xl border border-border bg-card p-4 shadow-sm"
+              >
 
                 <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-lg bg-violet-100 text-xl">
                   🎨
@@ -170,10 +253,14 @@ export default function Hero() {
                   Creative design assets
                 </p>
 
-              </div>
+              </motion.div>
 
               {/* Templates Card */}
-              <div className="rounded-xl border border-border bg-card p-4 shadow-sm">
+              <motion.div
+                variants={itemVariants}
+                whileHover={{ y: -6, scale: 1.02 }}
+                className="rounded-xl border border-border bg-card p-4 shadow-sm"
+              >
 
                 <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-lg bg-indigo-100 text-xl">
                   💻
@@ -187,11 +274,11 @@ export default function Hero() {
                   Ready-to-use designs
                 </p>
 
-              </div>
+              </motion.div>
 
-            </div>
+            </motion.div>
 
-          </div>
+          </motion.div>
 
         </div>
 
