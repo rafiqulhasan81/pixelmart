@@ -112,9 +112,18 @@ async function ProductDetailsContent({
     product.description ||
     shortDescription;
 
-  const previewImages = Array.isArray(product.previewImages)
-    ? product.previewImages.filter(Boolean)
-    : [];
+  // Combine uploaded preview images and the Supabase preview URL.
+  // Remove empty URLs and duplicate images.
+  const previewImages = [
+    ...new Set(
+      [
+        ...(Array.isArray(product.previewImages)
+          ? product.previewImages
+          : []),
+        product.previewUrl || "",
+      ].filter((image): image is string => Boolean(image))
+    ),
+  ];
 
   const features = Array.isArray(product.features)
     ? product.features
@@ -188,16 +197,19 @@ async function ProductDetailsContent({
 
                 <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
                   {previewImages.map((image, index) => (
-                    <div
+                    <a
                       key={`${image}-${index}`}
-                      className="aspect-video overflow-hidden rounded-xl border border-border bg-card"
+                      href={image}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group aspect-video overflow-hidden rounded-xl border border-border bg-card"
                     >
                       <img
                         src={image}
                         alt={`${product.title} preview ${index + 1}`}
-                        className="h-full w-full object-cover transition duration-300 hover:scale-105"
+                        className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                       />
-                    </div>
+                    </a>
                   ))}
                 </div>
               </div>

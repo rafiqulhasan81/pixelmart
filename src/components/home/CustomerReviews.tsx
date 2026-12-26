@@ -1,4 +1,5 @@
 
+import { connection } from "next/server";
 import ScrollReveal from "./ScrollReveal";
 
 type CustomerReview = {
@@ -17,6 +18,8 @@ type ReviewsApiResponse = {
 };
 
 async function getCustomerReviews(): Promise<CustomerReview[]> {
+  await connection();
+
   const apiUrl =
     process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 

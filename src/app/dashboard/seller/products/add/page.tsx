@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const categories = [
   "Templates",
@@ -53,7 +53,11 @@ export default function AddProductPage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  // Create temporary image preview URLs
+  const coverInputRef = useRef<HTMLInputElement>(null);
+  const previewInputRef = useRef<HTMLInputElement>(null);
+  const digitalFileInputRef = useRef<HTMLInputElement>(null);
+
+  // Create temporary Cover Image URL
   useEffect(() => {
     if (!coverImage) {
       setCoverPreviewUrl("");
@@ -61,11 +65,15 @@ export default function AddProductPage() {
     }
 
     const url = URL.createObjectURL(coverImage);
+
     setCoverPreviewUrl(url);
 
-    return () => URL.revokeObjectURL(url);
+    return () => {
+      URL.revokeObjectURL(url);
+    };
   }, [coverImage]);
 
+  // Create temporary Preview Image URLs
   useEffect(() => {
     const urls = previewImages.map((file) =>
       URL.createObjectURL(file)
@@ -78,7 +86,7 @@ export default function AddProductPage() {
     };
   }, [previewImages]);
 
-  // Validate image file
+  // Validate Image File
   const validateImage = (file: File) => {
     if (!allowedImageTypes.includes(file.type)) {
       return "Only JPG, JPEG, PNG and WebP images are allowed.";
@@ -96,9 +104,7 @@ export default function AddProductPage() {
   };
 
   // Handle Cover Image
-  const handleCoverImageChange = (
-    file: File | null
-  ) => {
+  const handleCoverImageChange = (file: File | null) => {
     setError("");
 
     if (!file) {
@@ -111,6 +117,11 @@ export default function AddProductPage() {
     if (validationError) {
       setCoverImage(null);
       setError(validationError);
+
+      if (coverInputRef.current) {
+        coverInputRef.current.value = "";
+      }
+
       return;
     }
 
@@ -118,9 +129,7 @@ export default function AddProductPage() {
   };
 
   // Handle Preview Images
-  const handlePreviewImagesChange = (
-    files: FileList | null
-  ) => {
+  const handlePreviewImagesChange = (files: FileList | null) => {
     setError("");
 
     if (!files) return;
@@ -129,6 +138,11 @@ export default function AddProductPage() {
 
     if (selectedFiles.length > 5) {
       setError("You can select a maximum of 5 preview images.");
+
+      if (previewInputRef.current) {
+        previewInputRef.current.value = "";
+      }
+
       return;
     }
 
@@ -137,6 +151,11 @@ export default function AddProductPage() {
 
       if (validationError) {
         setError(validationError);
+
+        if (previewInputRef.current) {
+          previewInputRef.current.value = "";
+        }
+
         return;
       }
     }
@@ -169,12 +188,33 @@ export default function AddProductPage() {
     if (!allowedExtensions.includes(extension)) {
       setError("Only PDF, ZIP, DOCX and PSD files are allowed.");
       setDigitalFile(null);
+
+      if (digitalFileInputRef.current) {
+        digitalFileInputRef.current.value = "";
+      }
+
       return;
     }
 
     if (file.size > 50 * 1024 * 1024) {
       setError("Digital file size cannot exceed 50 MB.");
       setDigitalFile(null);
+
+      if (digitalFileInputRef.current) {
+        digitalFileInputRef.current.value = "";
+      }
+
+      return;
+    }
+
+    if (file.size <= 0) {
+      setError("Empty digital files are not allowed.");
+      setDigitalFile(null);
+
+      if (digitalFileInputRef.current) {
+        digitalFileInputRef.current.value = "";
+      }
+
       return;
     }
 
@@ -199,6 +239,18 @@ export default function AddProductPage() {
     setTagsText("");
 
     setDigitalFile(null);
+
+    if (coverInputRef.current) {
+      coverInputRef.current.value = "";
+    }
+
+    if (previewInputRef.current) {
+      previewInputRef.current.value = "";
+    }
+
+    if (digitalFileInputRef.current) {
+      digitalFileInputRef.current.value = "";
+    }
   };
 
   // Submit Product
@@ -270,7 +322,6 @@ export default function AddProductPage() {
         shortDescription: shortDescription.trim(),
         fullDescription: fullDescription.trim(),
 
-        // Image URLs will be added by the image upload API
         imageUrl: "",
         previewImages: [],
 
@@ -315,10 +366,8 @@ export default function AddProductPage() {
       // Step 2: Upload Cover and Preview Images
       const imageFormData = new FormData();
 
-      // Cover image must be first
       imageFormData.append("images", coverImage);
 
-      // Add preview images
       previewImages.forEach((file) => {
         imageFormData.append("images", file);
       });
@@ -503,6 +552,7 @@ export default function AddProductPage() {
               </label>
 
               <input
+                ref={coverInputRef}
                 id="coverImage"
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
@@ -541,6 +591,7 @@ export default function AddProductPage() {
               </label>
 
               <input
+                ref={previewInputRef}
                 id="previewImages"
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
@@ -562,17 +613,22 @@ export default function AddProductPage() {
                   </p>
 
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-
                     {previewImages.map((file, index) => (
                       <div
                         key={`${file.name}-${index}`}
                         className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-2"
                       >
-                        <img
-                          src={previewImageUrls[index] || ""}
-                          alt={`Product preview ${index + 1}`}
-                          className="h-32 w-full rounded-lg object-cover"
-                        />
+                        {previewImageUrls[index] ? (
+                          <img
+                            src={previewImageUrls[index]}
+                            alt={`Product preview ${index + 1}`}
+                            className="h-32 w-full rounded-lg object-cover"
+                          />
+                        ) : (
+                          <div className="flex h-32 w-full items-center justify-center rounded-lg bg-slate-100 text-sm text-slate-400">
+                            Loading preview...
+                          </div>
+                        )}
 
                         <p className="mt-2 truncate text-xs text-slate-500">
                           {file.name}
@@ -587,7 +643,6 @@ export default function AddProductPage() {
                         </button>
                       </div>
                     ))}
-
                   </div>
                 </div>
               )}
@@ -617,7 +672,6 @@ export default function AddProductPage() {
             </div>
 
             <div className="grid gap-6 md:grid-cols-2">
-
               <div>
                 <label htmlFor="price" className="mb-2 block text-sm font-semibold text-slate-700">
                   Regular Price (USD) *
@@ -656,7 +710,6 @@ export default function AddProductPage() {
                   Leave empty if you do not offer a discount.
                 </p>
               </div>
-
             </div>
 
             {/* Features and Tags */}
@@ -717,6 +770,7 @@ export default function AddProductPage() {
               </label>
 
               <input
+                ref={digitalFileInputRef}
                 id="digitalFile"
                 type="file"
                 accept=".pdf,.zip,.docx,.psd"

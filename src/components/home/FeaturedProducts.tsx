@@ -1,6 +1,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { connection } from "next/server";
 import ScrollReveal from "./ScrollReveal";
 
 type Product = {
@@ -20,6 +21,9 @@ type ApiResponse = {
 };
 
 async function getFeaturedProducts(): Promise<Product[]> {
+  // Wait for an incoming request before fetching dynamic data.
+  await connection();
+
   const apiUrl =
     process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 

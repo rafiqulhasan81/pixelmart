@@ -1,6 +1,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { connection } from "next/server";
 import ScrollReveal from "./ScrollReveal";
 
 type Product = {
@@ -18,6 +19,8 @@ type ApiResponse = {
 };
 
 async function getTrendingProducts(): Promise<Product[]> {
+  await connection();
+
   const apiUrl =
     process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 

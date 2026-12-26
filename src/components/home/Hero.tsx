@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
+import Image from "next/image";
 
 const containerVariants = {
   hidden: {},
@@ -66,7 +67,6 @@ export default function Hero() {
 
       {/* Background Decorations */}
       <div className="pointer-events-none absolute -left-32 top-10 h-72 w-72 rounded-full bg-violet-200/30 blur-3xl" />
-
       <div className="pointer-events-none absolute -right-32 bottom-0 h-80 w-80 rounded-full bg-indigo-200/30 blur-3xl" />
 
       {/* Main Container */}
@@ -179,32 +179,16 @@ export default function Hero() {
                 </span>
               </div>
 
-              {/* Product Preview */}
-              <div className="mt-4 flex aspect-[4/3] items-center justify-center rounded-xl bg-gradient-to-br from-indigo-100 via-violet-100 to-purple-200 p-6">
-
-                <div className="w-full rounded-xl bg-white p-4 shadow-lg">
-
-                  <div className="mb-4 flex items-center gap-2">
-                    <div className="h-3 w-3 rounded-full bg-violet-500" />
-                    <div className="h-3 w-3 rounded-full bg-indigo-400" />
-                    <div className="h-3 w-3 rounded-full bg-slate-300" />
-                  </div>
-
-                  <div className="grid grid-cols-3 gap-3">
-
-                    <div className="col-span-2 space-y-3">
-                      <div className="h-5 w-3/4 rounded bg-indigo-100" />
-                      <div className="h-20 rounded-lg bg-violet-100" />
-                      <div className="h-3 w-full rounded bg-slate-100" />
-                      <div className="h-3 w-2/3 rounded bg-slate-100" />
-                    </div>
-
-                    <div className="rounded-lg bg-indigo-50" />
-
-                  </div>
-
-                </div>
-
+              {/* Product Preview Image */}
+              <div className="relative mt-4 aspect-[4/3] overflow-hidden rounded-xl">
+                <Image
+                  src="/hero-showcase.jpg"
+                  alt="PixelMart Digital Marketplace Showcase"
+                  fill
+                  priority
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  className="object-cover"
+                />
               </div>
 
               {/* Product Information */}
@@ -235,46 +219,58 @@ export default function Hero() {
             >
 
               {/* Graphics Card */}
-              <motion.div
+              <motion.a
+                href="/explore?category=Graphics"
                 variants={itemVariants}
                 whileHover={{ y: -6, scale: 1.02 }}
-                className="rounded-xl border border-border bg-card p-4 shadow-sm"
+                whileTap={{ scale: 0.98 }}
+                className="group rounded-xl border border-border bg-card p-4 shadow-sm transition-all duration-300 hover:border-violet-300 hover:shadow-lg"
               >
 
-                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-lg bg-violet-100 text-xl">
+                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-lg bg-violet-100 text-xl transition-transform duration-300 group-hover:scale-110">
                   🎨
                 </div>
 
-                <h3 className="font-semibold text-foreground">
-                  Graphics
+                <h3 className="font-semibold text-foreground transition-colors group-hover:text-violet-600">
+                  Graphics & Design
                 </h3>
 
-                <p className="mt-1 text-xs text-slate-500">
-                  Creative design assets
+                <p className="mt-1 text-xs leading-5 text-slate-500">
+                  Logos, illustrations, icons and creative assets.
                 </p>
 
-              </motion.div>
+                <span className="mt-3 inline-block text-xs font-semibold text-violet-600">
+                  Explore Graphics →
+                </span>
+
+              </motion.a>
 
               {/* Templates Card */}
-              <motion.div
+              <motion.a
+                href="/explore?category=Templates"
                 variants={itemVariants}
                 whileHover={{ y: -6, scale: 1.02 }}
-                className="rounded-xl border border-border bg-card p-4 shadow-sm"
+                whileTap={{ scale: 0.98 }}
+                className="group rounded-xl border border-border bg-card p-4 shadow-sm transition-all duration-300 hover:border-indigo-300 hover:shadow-lg"
               >
 
-                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-lg bg-indigo-100 text-xl">
+                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-lg bg-indigo-100 text-xl transition-transform duration-300 group-hover:scale-110">
                   💻
                 </div>
 
-                <h3 className="font-semibold text-foreground">
-                  Templates
+                <h3 className="font-semibold text-foreground transition-colors group-hover:text-indigo-600">
+                  Website Templates
                 </h3>
 
-                <p className="mt-1 text-xs text-slate-500">
-                  Ready-to-use designs
+                <p className="mt-1 text-xs leading-5 text-slate-500">
+                  Ready-to-use website templates and UI kits.
                 </p>
 
-              </motion.div>
+                <span className="mt-3 inline-block text-xs font-semibold text-indigo-600">
+                  Explore Templates →
+                </span>
+
+              </motion.a>
 
             </motion.div>
 

@@ -1,6 +1,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { connection } from "next/server";
 import ScrollReveal from "./ScrollReveal";
 
 type Creator = {
@@ -17,6 +18,8 @@ type ApiResponse = {
 };
 
 async function getFeaturedCreators(): Promise<Creator[]> {
+  await connection();
+
   const apiUrl =
     process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
