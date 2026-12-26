@@ -1,7 +1,17 @@
 
 import Link from "next/link";
 
+const socialLinks = [
+  { name: "Facebook", href: "" },
+  { name: "Instagram", href: "" },
+  { name: "X (Twitter)", href: "" },
+];
+
 export default function Footer() {
+  const activeSocialLinks = socialLinks.filter(
+    (social) => social.href.trim() !== "",
+  );
+
   return (
     <footer className="w-full border-t border-border bg-white">
       <div className="mx-auto max-w-7xl px-6 py-16">
@@ -53,7 +63,7 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Seller Links */}
+          {/* Creator Links */}
           <div>
             <h3 className="mb-5 font-bold text-foreground">
               For Creators
@@ -75,21 +85,21 @@ export default function Footer() {
                   Manage Products
                 </Link>
               </li>
+            </ul>
+          </div>
+
+          {/* Contact & Legal */}
+          <div>
+            <h3 className="mb-5 font-bold text-foreground">
+              Contact & Legal
+            </h3>
+
+            <ul className="space-y-3 text-sm text-slate-600">
               <li>
                 <Link href="/contact" className="transition hover:text-accent">
                   Contact Support
                 </Link>
               </li>
-            </ul>
-          </div>
-
-          {/* Legal Links */}
-          <div>
-            <h3 className="mb-5 font-bold text-foreground">
-              Legal
-            </h3>
-
-            <ul className="space-y-3 text-sm text-slate-600">
               <li>
                 <Link href="/privacy" className="transition hover:text-accent">
                   Privacy Policy
@@ -100,12 +110,29 @@ export default function Footer() {
                   Terms & Conditions
                 </Link>
               </li>
-              <li>
-                <Link href="/contact" className="transition hover:text-accent">
-                  Contact Us
-                </Link>
-              </li>
             </ul>
+
+            {activeSocialLinks.length > 0 && (
+              <div className="mt-6">
+                <h4 className="mb-3 text-sm font-semibold text-foreground">
+                  Follow Us
+                </h4>
+
+                <div className="flex flex-wrap gap-4 text-sm text-slate-600">
+                  {activeSocialLinks.map((social) => (
+                    <a
+                      key={social.name}
+                      href={social.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="transition hover:text-accent"
+                    >
+                      {social.name}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </div>
 

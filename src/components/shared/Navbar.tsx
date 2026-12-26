@@ -3,11 +3,28 @@
 
 import Link from "next/link";
 import { Suspense, useState } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { authClient } from "@/lib/auth-client";
 
 function NavbarContent() {
   const [isOpen, setIsOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+
   const pathname = usePathname();
+  const router = useRouter();
+
+  const { data: session, isPending } = authClient.useSession();
+
+  const user = session?.user;
+  const role = user?.role?.toLowerCase();
+
+  const dashboardLinks: Record<string, string> = {
+    admin: "/dashboard/admin",
+    seller: "/dashboard/seller",
+    buyer: "/dashboard/buyer",
+  };
+
+  const dashboardLink = role ? dashboardLinks[role] : null;
 
   const navLinks = [
     { name: "Home", href: "/" },
@@ -15,6 +32,22 @@ function NavbarContent() {
     { name: "About", href: "/about" },
     { name: "Contact", href: "/contact" },
   ];
+
+  // Dashboard pages will not show the regular Navbar.
+  if (pathname.startsWith("/dashboard")) {
+    return null;
+  }
+
+  const handleLogout = async () => {
+    try {
+      await authClient.signOut();
+      setProfileOpen(false);
+      router.push("/login");
+      router.refresh();
+    } catch (error) {
+      console.error("Logout failed:", error);
+    }
+  };
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border bg-card/95 backdrop-blur">
@@ -48,10 +81,7 @@ function NavbarContent() {
             <rect x="9" y="11" width="5" height="5" rx="1" fill="#312E81" />
             <rect x="10" y="26" width="4" height="4" rx="1" fill="#7C3AED" />
 
-            <path
-              d="M15 17H41L43 42H13L15 17Z"
-              fill="url(#logoGradient)"
-            />
+            <path d="M15 17H41L43 42H13L15 17Z" fill="url(#logoGradient)" />
 
             <path
               d="M21 18V13C21 8.5 23.5 6 28 6C32.5 6 35 8.5 35 13V18"
@@ -74,7 +104,7 @@ function NavbarContent() {
           </span>
         </Link>
 
-        {/* Desktop Navigation Links */}
+        {/* Desktop Navigation */}
         <div className="hidden items-center gap-8 md:flex">
           {navLinks.map((link) => {
             const isActive = pathname === link.href;
@@ -96,63 +126,133 @@ function NavbarContent() {
           })}
         </div>
 
-        {/* Mobile Navigation Menu */}
+        {/* Mobile Menu Button */}
+        <button
+          type="button"
+          onClick={() => setIsOpen(!isOpen)}
+          className="rounded-md p-2 text-primary md:hidden"
+          aria-label="Toggle navigation menu"
+          aria-expanded={isOpen}
+        >
+          {isOpen ? "✕" : "☰"}
+        </button>
+
+        {/* Authentication / Profile */}
+        <div className="relative hidden items-center gap-4 md:flex">
+          {isPending ? null : user && dashboardLink ? (
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setProfileOpen(!profileOpen)}
+                className="flex items-center gap-2 rounded-full border border-border px-4 py-2 font-medium text-primary hover:bg-muted"
+              >
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-white">
+                  {user.name?.charAt(0).toUpperCase() || "U"}
+                </span>
+
+                <span>{user.name || "My Profile"}</span>
+                <span>⌄</span>
+              </button>
+
+              {profileOpen && (
+                <div className="absolute right-0 top-full mt-3 w-52 rounded-xl border border-border bg-card p-2 shadow-xl">
+                  <div className="border-b border-border px-3 py-2">
+                    <p className="font-semibold text-foreground">
+                      {user.name}
+                    </p>
+                    <p className="text-xs capitalize text-muted-foreground">
+                      {role} Account
+                    </p>
+                  </div>
+
+                  <Link
+                    href={dashboardLink}
+                    onClick={() => setProfileOpen(false)}
+                    className="block rounded-lg px-3 py-2 text-sm hover:bg-muted"
+                  >
+                    My Dashboard
+                  </Link>
+
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="w-full rounded-lg px-3 py-2 text-left text-sm text-red-500 hover:bg-muted"
+                  >
+                    Logout
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : !isPending ? (
+            <>
+              <Link
+                href="/login"
+                className="font-medium text-primary transition-colors hover:text-accent"
+              >
+                Login
+              </Link>
+
+              <Link
+                href="/register"
+                className="rounded-lg bg-primary px-5 py-2.5 font-medium text-white transition-colors hover:bg-accent"
+              >
+                Sign Up
+              </Link>
+            </>
+          ) : null}
+        </div>
+
+        {/* Mobile Navigation */}
         {isOpen && (
           <div className="absolute left-0 top-full w-full border-b border-border bg-card p-6 shadow-lg md:hidden">
             <div className="flex flex-col gap-5">
-              {navLinks.map((link) => {
-                const isActive = pathname === link.href;
+              {navLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setIsOpen(false)}
+                  className={`font-medium ${
+                    pathname === link.href
+                      ? "text-primary"
+                      : "text-foreground hover:text-primary"
+                  }`}
+                >
+                  {link.name}
+                </Link>
+              ))}
 
-                return (
+              {user && dashboardLink ? (
+                <>
                   <Link
-                    key={link.href}
-                    href={link.href}
-                    aria-current={isActive ? "page" : undefined}
+                    href={dashboardLink}
                     onClick={() => setIsOpen(false)}
-                    className={`font-medium transition-colors ${
-                      isActive
-                        ? "text-primary"
-                        : "text-foreground hover:text-primary"
-                    }`}
+                    className="font-medium text-primary"
                   >
-                    {link.name}
-                    {isActive && (
-                      <span className="ml-2 text-primary">●</span>
-                    )}
+                    My Profile / Dashboard
                   </Link>
-                );
-              })}
+
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="text-left font-medium text-red-500"
+                  >
+                    Logout
+                  </button>
+                </>
+              ) : !isPending ? (
+                <>
+                  <Link href="/login" onClick={() => setIsOpen(false)}>
+                    Login
+                  </Link>
+
+                  <Link href="/register" onClick={() => setIsOpen(false)}>
+                    Sign Up
+                  </Link>
+                </>
+              ) : null}
             </div>
           </div>
         )}
-
-        {/* Authentication Buttons */}
-        <div className="flex items-center gap-4">
-          <button
-            type="button"
-            onClick={() => setIsOpen(!isOpen)}
-            className="rounded-md p-2 text-primary md:hidden"
-            aria-label="Toggle navigation menu"
-            aria-expanded={isOpen}
-          >
-            {isOpen ? "✕" : "☰"}
-          </button>
-
-          <Link
-            href="/login"
-            className="font-medium text-primary transition-colors hover:text-accent"
-          >
-            Login
-          </Link>
-
-          <Link
-            href="/register"
-            className="rounded-lg bg-primary px-5 py-2.5 font-medium text-white transition-colors hover:bg-accent"
-          >
-            Sign Up
-          </Link>
-        </div>
-
       </nav>
     </header>
   );
