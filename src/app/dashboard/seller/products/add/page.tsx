@@ -2,6 +2,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
+import { API_URL, authFetch } from "@/lib/api";
 
 const categories = [
   "Templates",
@@ -50,8 +52,6 @@ export default function AddProductPage() {
   const [digitalFile, setDigitalFile] = useState<File | null>(null);
 
   const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
 
   const coverInputRef = useRef<HTMLInputElement>(null);
   const previewInputRef = useRef<HTMLInputElement>(null);
@@ -105,8 +105,6 @@ export default function AddProductPage() {
 
   // Handle Cover Image
   const handleCoverImageChange = (file: File | null) => {
-    setError("");
-
     if (!file) {
       setCoverImage(null);
       return;
@@ -116,7 +114,7 @@ export default function AddProductPage() {
 
     if (validationError) {
       setCoverImage(null);
-      setError(validationError);
+      toast.error(validationError);
 
       if (coverInputRef.current) {
         coverInputRef.current.value = "";
@@ -130,14 +128,12 @@ export default function AddProductPage() {
 
   // Handle Preview Images
   const handlePreviewImagesChange = (files: FileList | null) => {
-    setError("");
-
     if (!files) return;
 
     const selectedFiles = Array.from(files);
 
     if (selectedFiles.length > 5) {
-      setError("You can select a maximum of 5 preview images.");
+      toast.error("You can select a maximum of 5 preview images.");
 
       if (previewInputRef.current) {
         previewInputRef.current.value = "";
@@ -150,7 +146,7 @@ export default function AddProductPage() {
       const validationError = validateImage(file);
 
       if (validationError) {
-        setError(validationError);
+        toast.error(validationError);
 
         if (previewInputRef.current) {
           previewInputRef.current.value = "";
@@ -172,8 +168,6 @@ export default function AddProductPage() {
 
   // Handle Digital File
   const handleFileChange = (file: File | null) => {
-    setError("");
-
     if (!file) {
       setDigitalFile(null);
       return;
@@ -186,7 +180,7 @@ export default function AddProductPage() {
       .toLowerCase();
 
     if (!allowedExtensions.includes(extension)) {
-      setError("Only PDF, ZIP, DOCX and PSD files are allowed.");
+      toast.error("Only PDF, ZIP, DOCX and PSD files are allowed.");
       setDigitalFile(null);
 
       if (digitalFileInputRef.current) {
@@ -197,7 +191,7 @@ export default function AddProductPage() {
     }
 
     if (file.size > 50 * 1024 * 1024) {
-      setError("Digital file size cannot exceed 50 MB.");
+      toast.error("Digital file size cannot exceed 50 MB.");
       setDigitalFile(null);
 
       if (digitalFileInputRef.current) {
@@ -208,7 +202,7 @@ export default function AddProductPage() {
     }
 
     if (file.size <= 0) {
-      setError("Empty digital files are not allowed.");
+      toast.error("Empty digital files are not allowed.");
       setDigitalFile(null);
 
       if (digitalFileInputRef.current) {
@@ -259,9 +253,6 @@ export default function AddProductPage() {
   ) => {
     e.preventDefault();
 
-    setMessage("");
-    setError("");
-
     const numericPrice = Number(price);
 
     const numericDiscountPrice =
@@ -276,22 +267,22 @@ export default function AddProductPage() {
       !fullDescription.trim() ||
       !price.trim()
     ) {
-      setError("Please fill in all required fields.");
+      toast.error("Please fill in all required fields.");
       return;
     }
 
     if (!coverImage) {
-      setError("Please select a product cover image.");
+      toast.error("Please select a product cover image.");
       return;
     }
 
     if (!digitalFile) {
-      setError("Please select your digital product file.");
+      toast.error("Please select your digital product file.");
       return;
     }
 
     if (!Number.isFinite(numericPrice) || numericPrice <= 0) {
-      setError("Please enter a valid regular price.");
+      toast.error("Please enter a valid regular price.");
       return;
     }
 
@@ -303,7 +294,7 @@ export default function AddProductPage() {
         numericDiscountPrice > numericPrice
       )
     ) {
-      setError(
+      toast.error(
         "Discount price must be valid and cannot exceed the regular price."
       );
       return;
@@ -337,8 +328,8 @@ export default function AddProductPage() {
       };
 
       // Step 1: Create Product
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/products`,
+      const response = await authFetch(
+        `${API_URL}/api/products`,
         {
           method: "POST",
           credentials: "include",
@@ -372,8 +363,8 @@ export default function AddProductPage() {
         imageFormData.append("images", file);
       });
 
-      const imageResponse = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/products/${productId}/upload-images`,
+      const imageResponse = await authFetch(
+        `${API_URL}/api/products/${productId}/upload-images`,
         {
           method: "POST",
           credentials: "include",
@@ -396,8 +387,8 @@ export default function AddProductPage() {
 
       fileFormData.append("file", digitalFile);
 
-      const uploadResponse = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/products/${productId}/upload-file`,
+      const uploadResponse = await authFetch(
+        `${API_URL}/api/products/${productId}/upload-file`,
         {
           method: "POST",
           credentials: "include",
@@ -415,13 +406,13 @@ export default function AddProductPage() {
         );
       }
 
-      setMessage(
+      toast.success(
         "Product, images and digital file submitted successfully! Your product is now pending Admin approval."
       );
 
       resetForm();
     } catch (err) {
-      setError(
+      toast.error(
         err instanceof Error
           ? err.message
           : "Something went wrong. Please try again."
@@ -792,19 +783,6 @@ export default function AddProductPage() {
                 Accepted formats: PDF, ZIP, DOCX, PSD. Maximum size: 50 MB.
               </p>
             </div>
-
-            {/* Messages */}
-            {error && (
-              <div className="rounded-lg bg-red-50 p-4 text-sm text-red-700">
-                {error}
-              </div>
-            )}
-
-            {message && (
-              <div className="rounded-lg bg-green-50 p-4 text-sm text-green-700">
-                {message}
-              </div>
-            )}
 
             {/* Submit */}
             <button

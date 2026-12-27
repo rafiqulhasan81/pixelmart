@@ -2,6 +2,8 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "sonner";
+import { API_URL, authFetch } from "@/lib/api";
 
 interface ProfileFormProps {
   phone?: string;
@@ -19,27 +21,22 @@ export default function ProfileForm({
   const [address, setAddress] = useState(initialAddress);
 
   const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
 
   const handleSubmit = async (
     e: React.FormEvent<HTMLFormElement>
   ) => {
     e.preventDefault();
 
-    setMessage("");
-    setError("");
-
     if (!phone.trim() || !city.trim() || !address.trim()) {
-      setError("Please fill in all fields.");
+      toast.error("Please fill in all fields.");
       return;
     }
 
     try {
       setLoading(true);
 
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/admin/users/me`,
+      const response = await authFetch(
+        `${API_URL}/api/admin/users/me`,
         {
           method: "PATCH",
           credentials: "include",
@@ -60,9 +57,9 @@ export default function ProfileForm({
         throw new Error(data.message || "Profile update failed.");
       }
 
-      setMessage("Your profile has been updated successfully.");
+      toast.success("Your profile has been updated successfully.");
     } catch (err) {
-      setError(
+      toast.error(
         err instanceof Error
           ? err.message
           : "Something went wrong. Please try again."
@@ -133,18 +130,6 @@ export default function ProfileForm({
           className="w-full rounded-lg border border-border bg-background px-4 py-3 outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100"
         />
       </div>
-
-      {error && (
-        <div className="rounded-lg bg-red-50 p-4 text-sm text-red-700">
-          {error}
-        </div>
-      )}
-
-      {message && (
-        <div className="rounded-lg bg-green-50 p-4 text-sm text-green-700">
-          {message}
-        </div>
-      )}
 
       <button
         type="submit"

@@ -42,7 +42,9 @@ async function ProductDetailsContent({
 }: ProductDetailsPageProps) {
   const { productId } = await params;
 
-  const apiUrl = "https://pixelmart-server-eta.vercel.app";
+  const apiUrl =
+  process.env.NEXT_PUBLIC_API_URL ||
+  "http://localhost:5000";
   let product: Product | null = null;
   let errorMessage = "";
 

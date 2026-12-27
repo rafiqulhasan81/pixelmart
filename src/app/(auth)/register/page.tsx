@@ -4,6 +4,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 
 export default function RegisterPage() {
@@ -13,21 +14,18 @@ export default function RegisterPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    setMessage("");
-
     if (password !== confirmPassword) {
-      setMessage("Passwords do not match.");
+      toast.error("Passwords do not match.");
       return;
     }
 
     if (password.length < 8) {
-      setMessage("Password must be at least 8 characters.");
+      toast.error("Password must be at least 8 characters.");
       return;
     }
 
@@ -44,10 +42,11 @@ export default function RegisterPage() {
         throw new Error(error.message || "Registration failed.");
       }
 
+      toast.success("Account created successfully! Welcome to PixelMart.");
       router.push("/dashboard/buyer");
       router.refresh();
     } catch (error) {
-      setMessage(
+      toast.error(
         error instanceof Error
           ? error.message
           : "Something went wrong."
@@ -129,12 +128,6 @@ export default function RegisterPage() {
               className="w-full rounded-lg border border-border p-3 outline-none focus:border-primary"
             />
           </div>
-
-          {message && (
-            <p className="text-sm text-red-600" role="alert">
-              {message}
-            </p>
-          )}
 
           <button
             type="submit"

@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { Suspense, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 
 function NavbarContent() {
@@ -18,13 +19,9 @@ function NavbarContent() {
   const user = session?.user;
   const role = user?.role?.toLowerCase();
 
-  const dashboardLinks: Record<string, string> = {
-    admin: "/dashboard/admin",
-    seller: "/dashboard/seller",
-    buyer: "/dashboard/buyer",
-  };
-
-  const dashboardLink = role ? dashboardLinks[role] : null;
+  // Let the server-side /dashboard route pick the dashboard from the latest
+  // database role, so promoted sellers don't get stuck on cached buyer links.
+  const dashboardLink = role ? "/dashboard" : null;
 
   const navLinks = [
     { name: "Home", href: "/" },
@@ -42,10 +39,12 @@ function NavbarContent() {
     try {
       await authClient.signOut();
       setProfileOpen(false);
+      toast.success("Logged out successfully.");
       router.push("/login");
       router.refresh();
     } catch (error) {
       console.error("Logout failed:", error);
+      toast.error("Logout failed. Please try again.");
     }
   };
 

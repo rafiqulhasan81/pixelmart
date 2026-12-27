@@ -2,6 +2,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { toast } from "sonner";
+import { API_URL, authFetch } from "@/lib/api";
 
 type Product = {
   _id: string;
@@ -19,17 +21,14 @@ type Product = {
 export default function ProductApprovalsPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
   const [processingId, setProcessingId] = useState<string | null>(null);
 
   const fetchProducts = useCallback(async () => {
     try {
       setLoading(true);
-      setError("");
 
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/admin/products`,
+      const response = await authFetch(
+        `${API_URL}/api/admin/products`,
         {
           method: "GET",
           credentials: "include",
@@ -44,7 +43,7 @@ export default function ProductApprovalsPage() {
 
       setProducts(Array.isArray(data.products) ? data.products : []);
     } catch (err) {
-      setError(
+      toast.error(
         err instanceof Error
           ? err.message
           : "Something went wrong."
@@ -72,11 +71,9 @@ export default function ProductApprovalsPage() {
 
     try {
       setProcessingId(productId);
-      setError("");
-      setMessage("");
 
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/admin/products/${productId}/${action}`,
+      const response = await authFetch(
+        `${API_URL}/api/admin/products/${productId}/${action}`,
         {
           method: "PATCH",
           credentials: "include",
@@ -99,13 +96,13 @@ export default function ProductApprovalsPage() {
         )
       );
 
-      setMessage(
+      toast.success(
         action === "approve"
           ? "Product approved successfully."
           : "Product rejected successfully."
       );
     } catch (err) {
-      setError(
+      toast.error(
         err instanceof Error
           ? err.message
           : "Something went wrong."
@@ -152,18 +149,6 @@ export default function ProductApprovalsPage() {
             {pendingProducts.length}
           </p>
         </div>
-
-        {error && (
-          <div className="mb-6 rounded-lg bg-red-50 p-4 text-sm text-red-700">
-            {error}
-          </div>
-        )}
-
-        {message && (
-          <div className="mb-6 rounded-lg bg-green-50 p-4 text-sm text-green-700">
-            {message}
-          </div>
-        )}
 
         {pendingProducts.length === 0 ? (
           <div className="rounded-2xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm">

@@ -4,6 +4,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 
 export default function LoginPage() {
@@ -11,12 +12,10 @@ export default function LoginPage() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setMessage("");
 
     try {
       setLoading(true);
@@ -29,6 +28,8 @@ export default function LoginPage() {
       if (error) {
         throw new Error(error.message || "Login failed.");
       }
+
+      toast.success("Signed in successfully. Welcome back!");
 
       const role = data?.user.role;
 
@@ -44,7 +45,7 @@ export default function LoginPage() {
 
       router.refresh();
     } catch (error) {
-      setMessage(
+      toast.error(
         error instanceof Error
           ? error.message
           : "Something went wrong.",
@@ -95,12 +96,6 @@ export default function LoginPage() {
               className="w-full rounded-lg border border-border p-3 outline-none focus:border-primary"
             />
           </div>
-
-          {message && (
-            <p className="text-sm text-red-600" role="alert">
-              {message}
-            </p>
-          )}
 
           <button
             type="submit"

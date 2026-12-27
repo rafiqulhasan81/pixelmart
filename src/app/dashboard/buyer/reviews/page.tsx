@@ -4,6 +4,8 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { API_URL, authFetch } from "@/lib/api";
 
 type Purchase = {
   _id: string;
@@ -28,8 +30,6 @@ type Review = {
   updatedAt: string;
 };
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
-
 export default function BuyerReviewsPage() {
   const router = useRouter();
 
@@ -37,8 +37,6 @@ export default function BuyerReviewsPage() {
   const [reviews, setReviews] = useState<Review[]>([]);
 
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
 
   const [submitting, setSubmitting] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -55,15 +53,14 @@ export default function BuyerReviewsPage() {
   const fetchData = useCallback(async () => {
     try {
       setLoading(true);
-      setError("");
 
       const [purchaseResponse, reviewResponse] = await Promise.all([
-        fetch(`${API_URL}/api/orders/my-purchases`, {
+        authFetch(`${API_URL}/api/orders/my-purchases`, {
           method: "GET",
           credentials: "include",
         }),
 
-        fetch(`${API_URL}/api/reviews/my-reviews`, {
+        authFetch(`${API_URL}/api/reviews/my-reviews`, {
           method: "GET",
           credentials: "include",
         }),
@@ -112,7 +109,7 @@ export default function BuyerReviewsPage() {
           : []
       );
     } catch (err) {
-      setError(
+      toast.error(
         err instanceof Error
           ? err.message
           : "Something went wrong. Please try again."
@@ -145,21 +142,19 @@ export default function BuyerReviewsPage() {
     event.preventDefault();
 
     if (!selectedProductId) {
-      setError("Please select a product.");
+      toast.error("Please select a product.");
       return;
     }
 
     if (!comment.trim()) {
-      setError("Please write your review.");
+      toast.error("Please write your review.");
       return;
     }
 
     try {
       setSubmitting(true);
-      setError("");
-      setSuccess("");
 
-      const response = await fetch(`${API_URL}/api/reviews`, {
+      const response = await authFetch(`${API_URL}/api/reviews`, {
         method: "POST",
         credentials: "include",
         headers: {
@@ -189,14 +184,14 @@ export default function BuyerReviewsPage() {
         throw new Error(data.message || "Failed to submit review.");
       }
 
-      setSuccess("Your review has been submitted successfully!");
+      toast.success("Your review has been submitted successfully!");
       setSelectedProductId("");
       setRating(5);
       setComment("");
 
       await fetchData();
     } catch (err) {
-      setError(
+      toast.error(
         err instanceof Error
           ? err.message
           : "Failed to submit review."
@@ -211,8 +206,6 @@ export default function BuyerReviewsPage() {
     setEditingId(review._id);
     setEditRating(review.rating);
     setEditComment(review.comment);
-    setError("");
-    setSuccess("");
   };
 
   // Review Update
@@ -224,16 +217,14 @@ export default function BuyerReviewsPage() {
     if (!editingId) return;
 
     if (!editComment.trim()) {
-      setError("Please write your review.");
+      toast.error("Please write your review.");
       return;
     }
 
     try {
       setSubmitting(true);
-      setError("");
-      setSuccess("");
 
-      const response = await fetch(
+      const response = await authFetch(
         `${API_URL}/api/reviews/${editingId}`,
         {
           method: "PATCH",
@@ -259,13 +250,13 @@ export default function BuyerReviewsPage() {
         throw new Error(data.message || "Failed to update review.");
       }
 
-      setSuccess("Review updated successfully!");
+      toast.success("Review updated successfully!");
       setEditingId(null);
       setEditComment("");
 
       await fetchData();
     } catch (err) {
-      setError(
+      toast.error(
         err instanceof Error
           ? err.message
           : "Failed to update review."
@@ -285,10 +276,8 @@ export default function BuyerReviewsPage() {
 
     try {
       setDeletingId(reviewId);
-      setError("");
-      setSuccess("");
 
-      const response = await fetch(
+      const response = await authFetch(
         `${API_URL}/api/reviews/${reviewId}`,
         {
           method: "DELETE",
@@ -307,10 +296,10 @@ export default function BuyerReviewsPage() {
         throw new Error(data.message || "Failed to delete review.");
       }
 
-      setSuccess("Review deleted successfully!");
+      toast.success("Review deleted successfully!");
       await fetchData();
     } catch (err) {
-      setError(
+      toast.error(
         err instanceof Error
           ? err.message
           : "Failed to delete review."
@@ -353,20 +342,6 @@ export default function BuyerReviewsPage() {
             ← Back to Dashboard
           </Link>
         </div>
-
-        {/* Error Message */}
-        {error && (
-          <div className="mb-6 rounded-lg bg-red-50 p-4 text-sm text-red-700">
-            {error}
-          </div>
-        )}
-
-        {/* Success Message */}
-        {success && (
-          <div className="mb-6 rounded-lg bg-green-50 p-4 text-sm text-green-700">
-            {success}
-          </div>
-        )}
 
         {/* Create Review Section */}
         <section className="mb-10 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">

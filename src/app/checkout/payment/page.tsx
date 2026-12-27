@@ -4,26 +4,26 @@
 import Link from "next/link";
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { toast } from "sonner";
+import { API_URL, authFetch } from "@/lib/api";
 
 function PaymentContent() {
   const searchParams = useSearchParams();
   const orderId = searchParams.get("orderId");
 
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
 
   const handlePayment = async () => {
     if (!orderId) {
-      setError("Order ID is missing.");
+      toast.error("Order ID is missing.");
       return;
     }
 
     try {
       setLoading(true);
-      setError("");
 
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/payments/initiate`,
+      const response = await authFetch(
+        `${API_URL}/api/payments/initiate`,
         {
           method: "POST",
           credentials: "include",
@@ -51,7 +51,7 @@ function PaymentContent() {
       // Redirect customer to SSLCommerz
       window.location.assign(data.gatewayUrl);
     } catch (err) {
-      setError(
+      toast.error(
         err instanceof Error
           ? err.message
           : "Something went wrong. Please try again."
@@ -136,12 +136,6 @@ function PaymentContent() {
               payment gateway to complete your transaction.
             </p>
           </div>
-
-          {error && (
-            <div className="mt-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-              {error}
-            </div>
-          )}
 
           <button
             type="button"

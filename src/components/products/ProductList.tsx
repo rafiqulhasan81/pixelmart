@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 type Product = {
   _id: string;
@@ -38,9 +39,10 @@ export default function ProductList({
 
         setProducts(data.products);
       } catch (error) {
-        setError(
-          error instanceof Error ? error.message : "Something went wrong"
-        );
+        const message =
+          error instanceof Error ? error.message : "Something went wrong";
+        setError(message);
+        toast.error(message);
       } finally {
         setLoading(false);
       }

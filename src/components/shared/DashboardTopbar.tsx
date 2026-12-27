@@ -55,7 +55,7 @@ export default function DashboardTopbar() {
 
                   <div className="p-3">
                     <Link
-                      href="/dashboard/admin"
+                      href="/dashboard"
                       onClick={() => setIsOpen(false)}
                       className="block rounded-lg px-3 py-2 text-sm font-medium text-foreground transition hover:bg-muted"
                     >

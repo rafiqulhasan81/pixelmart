@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { Toaster } from "sonner";
 import AppLayout from "@/components/shared/AppLayout";
 
 const geistSans = Geist({
@@ -32,6 +33,12 @@ export default function RootLayout({
     >
       <body className="min-h-screen flex flex-col">
         <AppLayout>{children}</AppLayout>
+        <Toaster
+          position="top-right"
+          richColors
+          closeButton
+          duration={4000}
+        />
       </body>
     </html>
   );

@@ -4,6 +4,8 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { API_URL, authFetch } from "@/lib/api";
 
 type Purchase = {
   _id: string;
@@ -25,17 +27,15 @@ export default function BuyerPurchasesPage() {
 
   const [purchases, setPurchases] = useState<Purchase[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
 
   // Fetch Purchase History
   const fetchPurchases = useCallback(async () => {
     try {
       setLoading(true);
-      setError("");
 
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/orders/my-purchases`,
+      const response = await authFetch(
+        `${API_URL}/api/orders/my-purchases`,
         {
           method: "GET",
           credentials: "include",
@@ -64,7 +64,7 @@ export default function BuyerPurchasesPage() {
         Array.isArray(data.purchases) ? data.purchases : []
       );
     } catch (err) {
-      setError(
+      toast.error(
         err instanceof Error
           ? err.message
           : "Something went wrong. Please try again."
@@ -82,10 +82,9 @@ export default function BuyerPurchasesPage() {
   const handleDownload = async (orderId: string) => {
     try {
       setDownloadingId(orderId);
-      setError("");
 
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/orders/${orderId}/download`,
+      const response = await authFetch(
+        `${API_URL}/api/orders/${orderId}/download`,
         {
           method: "GET",
           credentials: "include",
@@ -114,7 +113,7 @@ export default function BuyerPurchasesPage() {
       // Open the temporary Supabase download link
       window.location.assign(downloadUrl);
     } catch (err) {
-      setError(
+      toast.error(
         err instanceof Error
           ? err.message
           : "Download failed. Please try again."
@@ -159,13 +158,6 @@ export default function BuyerPurchasesPage() {
             ← Back to Dashboard
           </Link>
         </div>
-
-        {/* Error Message */}
-        {error && (
-          <div className="mb-6 rounded-lg bg-red-50 p-4 text-sm text-red-700">
-            {error}
-          </div>
-        )}
 
         {/* Empty Purchases */}
         {purchases.length === 0 ? (

@@ -3,6 +3,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { toast } from "sonner";
+import { API_URL, authFetch } from "@/lib/api";
 
 type Review = {
   _id: string;
@@ -20,17 +22,14 @@ type Review = {
 export default function AdminReviewsPage() {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
   const [deletingId, setDeletingId] = useState<string | null>(null);
-  const [successMessage, setSuccessMessage] = useState("");
 
   const fetchReviews = useCallback(async () => {
     try {
       setLoading(true);
-      setError("");
 
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/reviews`,
+      const response = await authFetch(
+        `${API_URL}/api/reviews`,
         {
           method: "GET",
           credentials: "include",
@@ -56,7 +55,7 @@ export default function AdminReviewsPage() {
 
       setReviews(data.reviews || []);
     } catch (err) {
-      setError(
+      toast.error(
         err instanceof Error
           ? err.message
           : "Something went wrong while loading reviews."
@@ -79,11 +78,9 @@ export default function AdminReviewsPage() {
 
     try {
       setDeletingId(reviewId);
-      setError("");
-      setSuccessMessage("");
 
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/reviews/admin/${reviewId}`,
+      const response = await authFetch(
+        `${API_URL}/api/reviews/admin/${reviewId}`,
         {
           method: "DELETE",
           credentials: "include",
@@ -110,11 +107,9 @@ export default function AdminReviewsPage() {
         previousReviews.filter((review) => review._id !== reviewId)
       );
 
-      setSuccessMessage(
-        data.message || "Review deleted successfully."
-      );
+      toast.success(data.message || "Review deleted successfully.");
     } catch (err) {
-      setError(
+      toast.error(
         err instanceof Error
           ? err.message
           : "Something went wrong while deleting the review."
@@ -180,18 +175,6 @@ export default function AdminReviewsPage() {
           </p>
         </div>
       </div>
-
-      {successMessage && (
-        <div className="mb-5 rounded-lg border border-green-500/30 bg-green-500/10 p-4 text-sm text-green-600">
-          {successMessage}
-        </div>
-      )}
-
-      {error && (
-        <div className="mb-5 rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-600">
-          {error}
-        </div>
-      )}
 
       <div className="rounded-xl border border-border bg-card p-5 sm:p-6">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">

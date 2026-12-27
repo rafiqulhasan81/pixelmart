@@ -2,6 +2,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { toast } from "sonner";
+import { API_URL, authFetch } from "@/lib/api";
 
 interface SellerApplication {
   _id: string;
@@ -25,17 +27,14 @@ export default function SellerApplicationsPage() {
   const [applications, setApplications] = useState<SellerApplication[]>([]);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState("");
-  const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
 
   // Fetch all seller applications
   const fetchApplications = useCallback(async () => {
     try {
       setLoading(true);
-      setError("");
 
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/seller-applications`,
+      const response = await authFetch(
+        `${API_URL}/api/seller-applications`,
         {
           credentials: "include",
         }
@@ -49,7 +48,7 @@ export default function SellerApplicationsPage() {
 
       setApplications(data.applications);
     } catch (err) {
-      setError(
+      toast.error(
         err instanceof Error
           ? err.message
           : "Something went wrong."
@@ -76,11 +75,9 @@ export default function SellerApplicationsPage() {
 
     try {
       setActionLoading(applicationId);
-      setError("");
-      setMessage("");
 
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/seller-applications/${applicationId}/${action}`,
+      const response = await authFetch(
+        `${API_URL}/api/seller-applications/${applicationId}/${action}`,
         {
           method: "PATCH",
           credentials: "include",
@@ -93,15 +90,15 @@ export default function SellerApplicationsPage() {
         throw new Error(data.message || `Failed to ${action} application.`);
       }
 
-      setMessage(
+      toast.success(
         action === "approve"
-          ? "Seller application approved successfully."
+          ? "Seller application approved. The user is now a seller."
           : "Seller application rejected successfully."
       );
 
       await fetchApplications();
     } catch (err) {
-      setError(
+      toast.error(
         err instanceof Error
           ? err.message
           : "Something went wrong."
@@ -165,19 +162,6 @@ export default function SellerApplicationsPage() {
           </p>
         </div>
       </div>
-
-      {/* Feedback Messages */}
-      {error && (
-        <div className="rounded-lg bg-red-50 p-4 text-sm text-red-700">
-          {error}
-        </div>
-      )}
-
-      {message && (
-        <div className="rounded-lg bg-green-50 p-4 text-sm text-green-700">
-          {message}
-        </div>
-      )}
 
       {/* Applications List */}
       <div className="space-y-5">

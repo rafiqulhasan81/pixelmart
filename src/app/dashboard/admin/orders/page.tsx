@@ -3,6 +3,8 @@
 
 import { Fragment, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { toast } from "sonner";
+import { API_URL, authFetch } from "@/lib/api";
 
 type Order = {
   _id: string;
@@ -61,12 +63,10 @@ export default function AdminOrdersPage() {
   const [status, setStatus] = useState("");
 
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
 
   const fetchOrders = useCallback(async () => {
     try {
       setLoading(true);
-      setError("");
 
       const params = new URLSearchParams({
         search,
@@ -76,8 +76,8 @@ export default function AdminOrdersPage() {
         limit: String(pagination.limit),
       });
 
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/admin/orders?${params.toString()}`,
+      const response = await authFetch(
+        `${API_URL}/api/admin/orders?${params.toString()}`,
         {
           method: "GET",
           credentials: "include",
@@ -117,7 +117,7 @@ export default function AdminOrdersPage() {
         ...data.pagination,
       }));
     } catch (err) {
-      setError(
+      toast.error(
         err instanceof Error
           ? err.message
           : "Something went wrong while loading orders."
@@ -267,13 +267,6 @@ export default function AdminOrdersPage() {
           </p>
         </div>
       </div>
-
-      {/* Error Message */}
-      {error && (
-        <div className="mb-5 rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-600">
-          {error}
-        </div>
-      )}
 
       {/* Orders Table */}
       <div className="rounded-xl border border-border bg-card p-5 sm:p-6">

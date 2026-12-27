@@ -2,6 +2,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { API_URL, authFetch } from "@/lib/api";
 
 interface User {
   id?: string;
@@ -27,8 +29,8 @@ export default function ManageUsersPage() {
   useEffect(() => {
     const fetchUsers = async () => {
       try {
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/api/admin/users`,
+        const response = await authFetch(
+          `${API_URL}/api/admin/users`,
           {
             credentials: "include",
           }
@@ -42,11 +44,10 @@ export default function ManageUsersPage() {
 
         setUsers(data.users);
       } catch (error) {
-        setError(
-          error instanceof Error
-            ? error.message
-            : "Something went wrong."
-        );
+        const message =
+          error instanceof Error ? error.message : "Something went wrong.";
+        setError(message);
+        toast.error(message);
       } finally {
         setLoading(false);
       }

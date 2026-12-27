@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 
 export default function LogoutButton() {
@@ -19,10 +20,16 @@ export default function LogoutButton() {
         throw new Error(error.message || "Logout failed.");
       }
 
+      toast.success("Logged out successfully.");
       router.push("/login");
       router.refresh();
     } catch (error) {
       console.error("Logout Error:", error);
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Logout failed. Please try again."
+      );
     } finally {
       setLoading(false);
     }

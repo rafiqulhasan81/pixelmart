@@ -3,7 +3,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { authClient } from "@/lib/auth-client";
+import { toast } from "sonner";
+import { API_URL, authFetch } from "@/lib/api";
 
 type Product = {
   _id: string;
@@ -29,8 +30,6 @@ type EditForm = {
 export default function MyProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
 
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [uploadingId, setUploadingId] = useState<string | null>(null);
@@ -52,18 +51,10 @@ export default function MyProductsPage() {
   const fetchProducts = useCallback(async () => {
     try {
       setLoading(true);
-      setError("");
-const {data:sessiondata}= await authClient.getSession();
-
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/products/my-products`,
+      const response = await authFetch(
+        `${API_URL}/api/products/my-products`,
         {
           method: "GET",
-          credentials: "include",
-          headers : {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${sessiondata?.session.token}`
-          }
         }
       );
 
@@ -75,7 +66,7 @@ const {data:sessiondata}= await authClient.getSession();
 
       setProducts(Array.isArray(data.products) ? data.products : []);
     } catch (err) {
-      setError(
+      toast.error(
         err instanceof Error
           ? err.message
           : "Something went wrong. Please try again."
@@ -100,9 +91,6 @@ const {data:sessiondata}= await authClient.getSession();
       category: product.category,
       imageUrl: product.imageUrl || "",
     });
-
-    setError("");
-    setSuccess("");
   };
 
   // Cancel Edit
@@ -138,7 +126,7 @@ const {data:sessiondata}= await authClient.getSession();
       !editForm.description.trim() ||
       !editForm.category.trim()
     ) {
-      setError("Title, description and category are required.");
+      toast.error("Title, description and category are required.");
       return;
     }
 
@@ -147,17 +135,15 @@ const {data:sessiondata}= await authClient.getSession();
       !Number.isFinite(numericPrice) ||
       numericPrice <= 0
     ) {
-      setError("Please enter a valid price greater than zero.");
+      toast.error("Please enter a valid price greater than zero.");
       return;
     }
 
     try {
       setUpdatingId(productId);
-      setError("");
-      setSuccess("");
 
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/products/${productId}`,
+      const response = await authFetch(
+        `${API_URL}/api/products/${productId}`,
         {
           method: "PATCH",
           credentials: "include",
@@ -180,7 +166,7 @@ const {data:sessiondata}= await authClient.getSession();
         throw new Error(data.message || "Product update failed.");
       }
 
-      setSuccess(
+      toast.success(
         "Product updated successfully. It is now waiting for Admin approval."
       );
 
@@ -188,7 +174,7 @@ const {data:sessiondata}= await authClient.getSession();
 
       await fetchProducts();
     } catch (err) {
-      setError(
+      toast.error(
         err instanceof Error
           ? err.message
           : "Unable to update this product."
@@ -200,9 +186,6 @@ const {data:sessiondata}= await authClient.getSession();
 
   // Select Digital File
   const handleFileChange = (productId: string, file: File | null) => {
-    setError("");
-    setSuccess("");
-
     if (!file) {
       setSelectedFiles((previous) => ({
         ...previous,
@@ -218,12 +201,12 @@ const {data:sessiondata}= await authClient.getSession();
       .toLowerCase();
 
     if (!allowedExtensions.includes(extension)) {
-      setError("Only PDF, ZIP, DOCX and PSD files are allowed.");
+      toast.error("Only PDF, ZIP, DOCX and PSD files are allowed.");
       return;
     }
 
     if (file.size > 50 * 1024 * 1024) {
-      setError("File size cannot exceed 50 MB.");
+      toast.error("File size cannot exceed 50 MB.");
       return;
     }
 
@@ -238,20 +221,18 @@ const {data:sessiondata}= await authClient.getSession();
     const file = selectedFiles[productId];
 
     if (!file) {
-      setError("Please select a file first.");
+      toast.error("Please select a file first.");
       return;
     }
 
     try {
       setUploadingId(productId);
-      setError("");
-      setSuccess("");
 
       const formData = new FormData();
       formData.append("file", file);
 
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/products/${productId}/upload-file`,
+      const response = await authFetch(
+        `${API_URL}/api/products/${productId}/upload-file`,
         {
           method: "POST",
           credentials: "include",
@@ -265,7 +246,7 @@ const {data:sessiondata}= await authClient.getSession();
         throw new Error(data.message || "File upload failed.");
       }
 
-      setSuccess(
+      toast.success(
         `File uploaded successfully for ${
           products.find((p) => p._id === productId)?.title || "your product"
         }.`
@@ -278,7 +259,7 @@ const {data:sessiondata}= await authClient.getSession();
 
       await fetchProducts();
     } catch (err) {
-      setError(
+      toast.error(
         err instanceof Error
           ? err.message
           : "Unable to upload this file."
@@ -298,14 +279,11 @@ const {data:sessiondata}= await authClient.getSession();
 
     try {
       setDeletingId(productId);
-      setError("");
-      setSuccess("");
 
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/products/${productId}`,
+      const response = await authFetch(
+        `${API_URL}/api/products/${productId}`,
         {
           method: "DELETE",
-          credentials: "include",
         }
       );
 
@@ -319,9 +297,9 @@ const {data:sessiondata}= await authClient.getSession();
         previousProducts.filter((product) => product._id !== productId)
       );
 
-      setSuccess("Product deleted successfully.");
+      toast.success("Product deleted successfully.");
     } catch (err) {
-      setError(
+      toast.error(
         err instanceof Error
           ? err.message
           : "Unable to delete this product."
@@ -375,18 +353,6 @@ const {data:sessiondata}= await authClient.getSession();
             + Add New Product
           </Link>
         </div>
-
-        {error && (
-          <div className="mb-6 rounded-lg bg-red-50 p-4 text-sm text-red-700">
-            {error}
-          </div>
-        )}
-
-        {success && (
-          <div className="mb-6 rounded-lg bg-green-50 p-4 text-sm text-green-700">
-            {success}
-          </div>
-        )}
 
         {products.length === 0 ? (
           <div className="rounded-2xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm">

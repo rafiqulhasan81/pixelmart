@@ -3,6 +3,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { toast } from "sonner";
+import { API_URL, authFetch } from "@/lib/api";
 
 type Product = {
   _id: string;
@@ -24,8 +26,6 @@ type Product = {
 
 type StatusFilter = "all" | "pending" | "approved" | "rejected";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
-
 export default function AdminProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [search, setSearch] = useState("");
@@ -38,7 +38,7 @@ export default function AdminProductsPage() {
       setLoading(true);
       setError("");
 
-      const response = await fetch(`${API_URL}/api/admin/products`, {
+      const response = await authFetch(`${API_URL}/api/admin/products`, {
         method: "GET",
         credentials: "include",
         cache: "no-store",
@@ -62,9 +62,10 @@ export default function AdminProductsPage() {
 
       setProducts(Array.isArray(data.products) ? data.products : []);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Something went wrong."
-      );
+      const message =
+        err instanceof Error ? err.message : "Something went wrong.";
+      setError(message);
+      toast.error(message);
     } finally {
       setLoading(false);
     }

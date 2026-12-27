@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "sonner";
 
 // Parent Component থেকে আসা prop-এর Type
 type ProductTestFormProps = {
@@ -15,7 +16,6 @@ export default function ProductTestForm({
   const [category, setCategory] = useState("");
   const [price, setPrice] = useState("");
   const [description, setDescription] = useState("");
-  const [message, setMessage] = useState("");
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -40,7 +40,7 @@ export default function ProductTestForm({
         throw new Error(data.message || "Product creation failed");
       }
 
-      setMessage("Product created successfully!");
+      toast.success("Product created successfully!");
 
       // Parent Component-কে জানানো হচ্ছে যে Product তৈরি হয়েছে
       onProductCreated();
@@ -53,7 +53,7 @@ export default function ProductTestForm({
     } catch (error) {
       console.error(error);
 
-      setMessage(
+      toast.error(
         error instanceof Error ? error.message : "Something went wrong"
       );
     }
@@ -131,12 +131,6 @@ export default function ProductTestForm({
           Save Product
         </button>
       </form>
-
-      {message && (
-        <p className="mt-4 text-sm font-medium" role="status">
-          {message}
-        </p>
-      )}
     </div>
   );
 }

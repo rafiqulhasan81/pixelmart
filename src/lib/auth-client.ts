@@ -1,12 +1,19 @@
-
 import { createAuthClient } from "better-auth/react";
-import { inferAdditionalFields } from "better-auth/client/plugins";
+import {
+  inferAdditionalFields,
+  jwtClient,
+} from "better-auth/client/plugins";
 import type { auth } from "@/lib/auth";
 
-export const authClient = createAuthClient({
-  baseURL:
-    process.env.NEXT_PUBLIC_API_URL ||
-    "http://localhost:5000",
+// Better Auth lives in this Next.js app, so the client talks to the same
+// origin (/api/auth) instead of the Express backend.
+const baseURL =
+  process.env.NEXT_PUBLIC_APP_URL ||
+  (typeof window !== "undefined"
+    ? window.location.origin
+    : "http://localhost:3000");
 
-  plugins: [inferAdditionalFields<typeof auth>()],
+export const authClient = createAuthClient({
+  baseURL,
+  plugins: [jwtClient(), inferAdditionalFields<typeof auth>()],
 });
