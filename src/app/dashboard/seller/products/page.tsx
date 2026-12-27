@@ -3,6 +3,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { authClient } from "@/lib/auth-client";
 
 type Product = {
   _id: string;
@@ -52,12 +53,17 @@ export default function MyProductsPage() {
     try {
       setLoading(true);
       setError("");
+const {data:sessiondata}= await authClient.getSession();
 
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL}/api/products/my-products`,
         {
           method: "GET",
           credentials: "include",
+          headers : {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${sessiondata?.session.token}`
+          }
         }
       );
 
