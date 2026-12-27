@@ -159,7 +159,11 @@ export default function AdminDashboardPage() {
       {/* Admin Dashboard Content */}
       <main className="flex-1 bg-background px-4 py-10">
         <div className="mx-auto flex max-w-7xl flex-col gap-6 lg:flex-row">
-          <AdminSidebar />
+        <Suspense fallback={
+              <p className="flex-1 py-10 text-center text-foreground/60">
+                Loading admin dashboard...
+              </p>
+            }>  <AdminSidebar /></Suspense>
 
           <Suspense
             fallback={
