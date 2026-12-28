@@ -26,6 +26,7 @@ function NavbarContent() {
   const navLinks = [
     { name: "Home", href: "/" },
     { name: "Explore", href: "/explore" },
+    { name: "AI Picks", href: "/recommendations" },
     { name: "About", href: "/about" },
     { name: "Contact", href: "/contact" },
   ];
@@ -145,9 +146,17 @@ function NavbarContent() {
                 onClick={() => setProfileOpen(!profileOpen)}
                 className="flex items-center gap-2 rounded-full border border-border px-4 py-2 font-medium text-primary hover:bg-muted"
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-white">
-                  {user.name?.charAt(0).toUpperCase() || "U"}
-                </span>
+                {user.image ? (
+                  <img
+                    src={user.image}
+                    alt={user.name || "Profile picture"}
+                    className="h-8 w-8 rounded-full object-cover"
+                  />
+                ) : (
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-white">
+                    {user.name?.charAt(0).toUpperCase() || "U"}
+                  </span>
+                )}
 
                 <span>{user.name || "My Profile"}</span>
                 <span>⌄</span>

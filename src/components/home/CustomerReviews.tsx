@@ -5,6 +5,7 @@ import ScrollReveal from "./ScrollReveal";
 type CustomerReview = {
   _id: string;
   reviewerName: string;
+  reviewerImage?: string;
   productTitle: string;
   rating: number;
   comment: string;
@@ -101,8 +102,16 @@ export default async function CustomerReviews() {
 
                   {/* Customer Information */}
                   <div className="mt-5 flex items-center gap-3 border-t border-border pt-5">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-violet-100 text-lg font-bold text-violet-700">
-                      {review.reviewerName?.charAt(0).toUpperCase() || "C"}
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-violet-100 text-lg font-bold text-violet-700">
+                      {review.reviewerImage ? (
+                        <img
+                          src={review.reviewerImage}
+                          alt={review.reviewerName || "Customer"}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        review.reviewerName?.charAt(0).toUpperCase() || "C"
+                      )}
                     </div>
 
                     <div>

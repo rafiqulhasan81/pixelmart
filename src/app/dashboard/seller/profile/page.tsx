@@ -83,6 +83,8 @@ async function SellerProfileContent() {
           </p>
 
           <ProfileForm
+            name={user.name || ""}
+            image={user.image || ""}
             phone={user.phone || ""}
             city={user.city || ""}
             address={user.address || ""}

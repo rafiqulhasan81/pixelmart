@@ -139,16 +139,29 @@ export default function Hero() {
               </motion.button>
             </motion.form>
 
-            {/* Explore Button */}
-            <motion.a
+            {/* Explore / AI Buttons */}
+            <motion.div
               variants={itemVariants}
-              href="/explore"
-              whileHover={{ scale: 1.05, y: -3 }}
-              whileTap={{ scale: 0.97 }}
-              className="rounded-lg bg-primary px-7 py-3.5 font-semibold text-white transition-colors hover:bg-accent"
+              className="flex flex-wrap items-center gap-3"
             >
-              Explore Products →
-            </motion.a>
+              <motion.a
+                href="/explore"
+                whileHover={{ scale: 1.05, y: -3 }}
+                whileTap={{ scale: 0.97 }}
+                className="rounded-lg bg-primary px-7 py-3.5 font-semibold text-white transition-colors hover:bg-accent"
+              >
+                Explore Products →
+              </motion.a>
+
+              <motion.a
+                href="/recommendations"
+                whileHover={{ scale: 1.05, y: -3 }}
+                whileTap={{ scale: 0.97 }}
+                className="rounded-lg border border-primary/30 bg-card px-7 py-3.5 font-semibold text-primary transition-colors hover:border-primary hover:bg-violet-50"
+              >
+                ✨ Try AI Recommendations
+              </motion.a>
+            </motion.div>
 
           </motion.div>
 

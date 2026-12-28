@@ -18,6 +18,15 @@ async function BuyerDashboardContent() {
 
   return (
     <>
+      <div className="mb-4 flex items-center justify-between">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2 text-sm font-medium text-primary transition hover:text-accent"
+        >
+          ← Back to Home
+        </Link>
+      </div>
+
       <DashboardHeader
         title="Buyer Dashboard"
         description={`Welcome, ${user.name}! Manage your purchases, reviews, and profile.`}

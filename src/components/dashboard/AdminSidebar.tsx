@@ -73,6 +73,13 @@ export default function AdminSidebar() {
             </Link>
           );
         })}
+
+        <Link
+          href="/"
+          className="shrink-0 rounded-lg border border-primary/20 px-3 py-2.5 text-sm font-semibold text-primary transition hover:bg-primary/10 lg:mt-4"
+        >
+          ← Back to Home
+        </Link>
       </nav>
     </aside>
   );

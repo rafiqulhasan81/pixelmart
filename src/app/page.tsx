@@ -1,4 +1,5 @@
 import Hero from "@/components/home/Hero";
+import AIRecommendations from "@/components/home/AIRecommendations";
 import FeaturedProducts from "@/components/home/FeaturedProducts";
 import TrendingProducts from "@/components/home/TrendingProducts";
 import FeaturedCreators from "@/components/home/FeaturedCreators";
@@ -12,6 +13,7 @@ export default function Home() {
   return (
     <main className="flex-1">
       <Hero />
+      <AIRecommendations />
       <FeaturedProducts />
       <TrendingProducts />
       <FeaturedCreators />

@@ -59,6 +59,16 @@ export default function SellerSidebar() {
           );
         })}
       </nav>
+
+      <div className="mt-6 border-t border-border pt-4">
+        <Link
+          href="/"
+          className="flex items-center gap-2 rounded-lg px-4 py-3 text-sm font-medium text-primary transition hover:bg-primary/10"
+        >
+          <span aria-hidden="true">←</span>
+          Back to Home
+        </Link>
+      </div>
     </aside>
   );
 }

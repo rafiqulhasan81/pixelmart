@@ -11,6 +11,7 @@ interface User {
   name: string;
   email: string;
   role: string;
+  image?: string | null;
   createdAt: string;
 }
 
@@ -105,7 +106,20 @@ export default function ManageUsersPage() {
               users.map((user) => (
                 <tr key={user.id || user._id}>
                   <td className="px-5 py-4 font-medium text-slate-900">
-                    {user.name}
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-indigo-50 text-sm font-semibold text-indigo-700">
+                        {user.image ? (
+                          <img
+                            src={user.image}
+                            alt={user.name}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          (user.name || "U").charAt(0).toUpperCase()
+                        )}
+                      </div>
+                      <span>{user.name}</span>
+                    </div>
                   </td>
 
                   <td className="px-5 py-4 text-slate-600">
